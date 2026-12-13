@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Icona di Forma: sfondo con il colore d'accento e due anelli bianchi, come il logo dell'app -->
+  <rect width="512" height="512" fill="#ff2d55"/>
+  <g fill="none" stroke-width="37" stroke-linecap="round" transform="rotate(-90 256 256)">
+    <!-- anello esterno: traccia chiara + arco bianco (circa 3/4) -->
+    <circle cx="256" cy="256" r="153.6" stroke="#fff" stroke-opacity=".28"/>
+    <circle cx="256" cy="256" r="153.6" stroke="#fff" stroke-dasharray="707.6 965.1"/>
+    <!-- anello interno: traccia chiara + arco bianco (circa 3/5) -->
+    <circle cx="256" cy="256" r="98.3" stroke="#fff" stroke-opacity=".28"/>
+    <circle cx="256" cy="256" r="98.3" stroke="#fff" stroke-dasharray="368.8 617.6"/>
+  </g>
+</svg>
