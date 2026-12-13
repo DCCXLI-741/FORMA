@@ -3,7 +3,7 @@
    tra l'app e internet: salva i file dell'app, così Forma si apre anche senza rete.
    Quando cambi versione dell'app, cambia anche il numero qui sotto: il telefono
    scarica i file nuovi e butta la memoria (cache) vecchia. */
-const VERSIONE = '2.4.1';
+const VERSIONE = '2.5.1';
 const CACHE = 'forma-v' + VERSIONE;
 
 // File dell'app da salvare subito, alla prima installazione
@@ -60,8 +60,10 @@ self.addEventListener('fetch', evento => {
         // (se la copia salvata ha già risposto, waitUntil non è più permesso: la copia si salva lo stesso)
         const salva = caches.open(CACHE).then(c => c.put('index.html', copia));
         try { evento.waitUntil(salva); } catch (e) {}
+        return risposta;
       }
-      return risposta;
+      // risposta "non ok" (per esempio errore 404 o 500 del sito): meglio la copia salvata, se c'è
+      return copiaSalvata().then(r => r || risposta);
     });
     // gara tra la rete e un "cronometro" di 3,5 s: vince chi arriva prima
     const limite = new Promise(ok => setTimeout(ok, 3500)).then(copiaSalvata);

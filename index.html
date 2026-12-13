@@ -76,19 +76,12 @@ h2{font-size:20px;font-weight:700;margin:26px 4px 8px;display:flex;justify-conte
 .dpan{border-top:.5px solid var(--sep);margin:10px -16px -16px;padding:12px 16px 14px;background:light-dark(#fafafc,#232326)}.dpan>small{display:block;color:var(--mut);font-weight:600;text-transform:capitalize;margin-bottom:8px}
 .ev{display:flex;gap:10px;align-items:stretch}.ev .t{flex:1}.ev .t b{font-weight:600}.ev .t small{display:block;color:var(--mut)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--mut)}.legend span{display:flex;align-items:center;gap:5px}.legend i{width:8px;height:8px;border-radius:50%;background:var(--c)}.legend i.o{background:none;box-shadow:inset 0 0 0 1.5px var(--c)}
-/* obiettivi del giorno */
-.tg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:center}
-.tg span{display:grid;gap:1px;padding:10px 2px;border-radius:12px;background:var(--fill)}.tg b{font-size:17px;font-weight:700;color:var(--c,var(--ink))}.tg small{font-size:11px;color:var(--mut);font-weight:500}
 .coachline{display:flex;gap:12px;align-items:center;width:100%;border:0;background:var(--card);border-radius:16px;padding:12px 14px;font:inherit;color:inherit;text-align:left;cursor:pointer;margin-top:12px}
 .coachline svg{width:36px;height:36px;flex:none}.coachline p{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.coachline small{color:var(--mut);display:block}
 .banner{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:12px;box-shadow:inset 0 0 0 1.5px var(--orange)}.banner p{flex:1;font-size:15px}.banner .btn{width:auto;margin:0;min-height:38px;font-size:15px;background:var(--orange)}
 .banner p small{display:block;color:var(--mut);font-size:13px}.banner .ib{width:32px;height:32px;font-size:14px;color:var(--mut)}
-/* alimentazione di oggi: barre che si riempiono con un tocco */
-.trk{display:grid;grid-template-columns:1fr auto auto;gap:8px 8px;align-items:center;padding:12px 16px;position:relative}
-.trk+.trk::before,.trk+.nut3::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
-.trk .t b{font-weight:600}.trk .t small{display:block;color:var(--mut);font-size:13px}.trk .pb{grid-column:1/-1;margin-top:0}.trk .ex2{grid-column:1/-1;font-size:13px;color:var(--mut)}
-.trk .ib{width:36px;height:36px;font-size:20px;font-weight:500}.pill.add{background:var(--c);color:#fff;min-height:36px;padding:0 14px;font-size:15px}
-.nut3{display:grid;gap:8px;padding:12px 16px;position:relative;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}.nut3 .r{display:flex;gap:8px;align-items:baseline;font-size:15px}.nut3 i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none;align-self:center}.nut3 b{font-weight:600;white-space:nowrap;flex:none}.nut3 .r span{color:var(--mut)}.nut3 .p{font-size:13px;color:var(--mut)}
+/* guida del Comando rapido */
+.steps{margin:0;padding:4px 16px 12px 34px;font-size:15px;line-height:1.45}.steps li{margin-top:8px}.steps code{font:13px ui-monospace,Menlo,monospace;background:var(--fill);border-radius:5px;padding:1px 4px;word-break:break-all}
 /* seduta */
 .shead{position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0 10px;margin:0 0 8px}
 .shead .r{display:flex;justify-content:space-between;align-items:baseline}.shead b{font-size:22px;font-weight:700}.shead .tm{font-size:22px;font-weight:700;color:var(--acc)}
@@ -112,7 +105,6 @@ h2{font-size:20px;font-weight:700;margin:26px 4px 8px;display:flex;justify-conte
 /* profilo */
 .prof{display:flex;gap:14px;align-items:center}.av{width:64px;height:64px;flex:none}.prof b{font-size:22px;font-weight:700;display:block}
 .wk{display:grid;grid-auto-flow:column;gap:4px;margin-top:10px}.wk i{height:6px;border-radius:3px;background:var(--fill)}.wk i.on{background:var(--acc)}
-.donut{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}.donut svg{width:120px;height:120px}.donut .leg b{font-size:19px}
 .goal{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:.5px solid var(--sep);font-size:15px}.goal:last-child{border-bottom:0}.goal i{font-style:normal;font-size:12px;font-weight:600;color:var(--mut);min-width:78px;padding-top:2px}
 /* chat */
 .chat{display:flex;flex-direction:column;gap:8px;padding-bottom:8px}.msg{max-width:84%;padding:9px 13px;border-radius:18px;font-size:16px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word;animation:rise .3s both}
@@ -174,10 +166,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,te
 <script>
 {
 /* ============ stato ============ */
-const VER='2.4.1',DAYS=['lun','mar','mer','gio','ven','sab','dom'],DLONG=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'],DL=['L','M','M','G','V','S','D'],BYDAY=['MO','TU','WE','TH','FR','SA','SU'];
+const VER='2.5.1',DAYS=['lun','mar','mer','gio','ven','sab','dom'],DLONG=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'],DL=['L','M','M','G','V','S','D'],BYDAY=['MO','TU','WE','TH','FR','SA','SU'];
 const KEY='forma1',KK='forma_key',MODEL='claude-sonnet-5-5';let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 /* valori predefiniti delle impostazioni: UN SOLO posto, usato all'avvio, dopo la sincronizzazione con Claude e dopo l'import di un backup */
-const SET_DEF=()=>({ora:'18:00',avviso:30,per:7,suono:true}),UI_DEF=()=>({ex:'',rng:4,met:'n',skip:[]});
+const SET_DEF=()=>({ora:'18:00',avviso:30,per:7,suono:true,salute:false}),UI_DEF=()=>({ex:'',rng:4,met:'n',skip:[]});
 const DEF=()=>({v:2,ts:0,profile:null,onb:[],program:null,progStart:'',sessions:[],weights:[],coach:[],daily:{},active:null,set:SET_DEF(),ui:UI_DEF()});
 /* sistema i dati letti (anche da backup vecchi): ogni campo che manca prende il valore predefinito, così niente si rompe */
 function fixS(){S.set=Object.assign(SET_DEF(),S.set||{});S.ui=Object.assign(UI_DEF(),S.ui||{});if(!Array.isArray(S.ui.skip))S.ui.skip=[];
@@ -245,12 +237,12 @@ const ERR={rate_limited:'Il coach è occupato, riprova tra poco',not_granted:'Il
 function aiErr(e){busy=false;PEND=null;toast(ERR[e&&e.code]||'Il coach non risponde, riprova');render()}
 function cleanJSON(t){const m=String(t).match(/\{[\s\S]*\}/);return m?JSON.parse(m[0]):null}
 async function askJSON(prompt,o){if(SAMPLE&&SAMPLE.json){try{const v=await SAMPLE.json(prompt,o);if(v&&typeof v==='object')return v}catch(e){if(e&&e.code&&e.code!=='invalid_argument')throw e}}const r=await ask(prompt+'\n\nRispondi solo con il JSON, senza testo prima o dopo.',o);return cleanJSON(r.text)}
-const COACH='Sei FORMA, un personal trainer esperto di forza, calisthenics e corsa, e un coach attento all’alimentazione sportiva. Parli italiano, in modo diretto, concreto e incoraggiante, con frasi brevi. Non dai diagnosi né consigli medici: se emergono dolori, problemi di salute o segnali di rapporto difficile con il cibo, consigli con tatto di sentire un medico, un fisioterapista o un nutrizionista e proponi alternative prudenti. Non proponi mai diete estreme, digiuni prolungati o deficit calorici oltre il 20%.';
-const ONB=COACH+'\n\nStai facendo il colloquio iniziale con un nuovo atleta per costruire il suo programma. Fai UNA domanda alla volta (al massimo due strettamente collegate), brevi. Copri: nome; dati base (età, sesso, altezza, peso); esperienza e livello attuale (ripetizioni massime o carichi negli esercizi chiave che fa); obiettivi estetici; obiettivi di prestazione (forza, calisthenics); corsa (livello attuale: distanza e passo che regge; obiettivi, gare); quanti giorni a settimana e quanto tempo per seduta; giorni preferiti; dove si allena e attrezzatura; stile di vita (lavoro e turni, sonno, stress, attività quotidiana); alimentazione attuale, preferenze, intolleranze; infortuni o dolori; cosa lo motiva. Se una risposta è vaga chiedi un numero. Quando aiuta, chiudi il messaggio con una riga di risposte rapide nel formato [[Opzione 1 | Opzione 2 | Opzione 3]]. Quando hai abbastanza informazioni (di solito 10-14 domande), fai un riepilogo di 3-4 righe e aggiungi in fondo il blocco <PROFILO>{json}</PROFILO> con i campi: nome, eta, sesso, altezza_cm, peso_kg, esperienza, livelli, obiettivi_estetici, obiettivi_prestazione, corsa {livello, obiettivi}, giorni_settimana, giorni_preferiti, durata_min, luogo_attrezzatura, stile_vita, alimentazione, infortuni, motivazione.';
-const PROG_SCHEMA='{"nome":"string","durata_settimane":4,"note":"string","progressione":"string","giorni":[{"giorno":"lun","titolo":"string","tipo":"forza|corsa|misto|mobilita|riposo","durata_min":60,"riscaldamento":"string","esercizi":[{"nome":"string","serie":4,"reps":"5","carico":"+10 kg","recupero_s":120,"note":"string"}],"corsa":{"tipo":"facile|ripetute|tempo|lungo","distanza_km":6,"durata_min":35,"passo":"5:45/km","descrizione":"string"},"defaticamento":"string"}],"nutrizione":{"kcal":2600,"proteine_g":150,"carboidrati_g":300,"grassi_g":80,"acqua_l":2.5,"linee":["string"],"esempio_giornata":[{"pasto":"Colazione","cosa":"string"}]}}';
+const COACH='Sei FORMA, un personal trainer esperto di forza, calisthenics e corsa. Ti occupi dell’allenamento: non dai indicazioni su dieta, calorie o pasti se l’atleta non le chiede espressamente. Parli italiano, in modo diretto, concreto e incoraggiante, con frasi brevi. Non dai diagnosi né consigli medici: se emergono dolori, problemi di salute o segnali di rapporto difficile con il cibo, consigli con tatto di sentire un medico, un fisioterapista o un nutrizionista e proponi alternative prudenti. Non proponi mai diete estreme, digiuni prolungati o deficit calorici oltre il 20%.';
+const ONB=COACH+'\n\nStai facendo il colloquio iniziale con un nuovo atleta per costruire il suo programma. Fai UNA domanda alla volta (al massimo due strettamente collegate), brevi. Copri: nome; dati base (età, sesso, altezza, peso); esperienza e livello attuale (ripetizioni massime o carichi negli esercizi chiave che fa); obiettivi estetici; obiettivi di prestazione (forza, calisthenics); corsa (livello attuale: distanza e passo che regge; obiettivi, gare); quanti giorni a settimana e quanto tempo per seduta; giorni preferiti; dove si allena e attrezzatura; stile di vita (lavoro e turni, sonno, stress, attività quotidiana); infortuni o dolori; cosa lo motiva. Se una risposta è vaga chiedi un numero. Quando aiuta, chiudi il messaggio con una riga di risposte rapide nel formato [[Opzione 1 | Opzione 2 | Opzione 3]]. Quando hai abbastanza informazioni (di solito 10-14 domande), fai un riepilogo di 3-4 righe e aggiungi in fondo il blocco <PROFILO>{json}</PROFILO> con i campi: nome, eta, sesso, altezza_cm, peso_kg, esperienza, livelli, obiettivi_estetici, obiettivi_prestazione, corsa {livello, obiettivi}, giorni_settimana, giorni_preferiti, durata_min, luogo_attrezzatura, stile_vita, infortuni, motivazione.';
+const PROG_SCHEMA='{"nome":"string","durata_settimane":4,"note":"string","progressione":"string","giorni":[{"giorno":"lun","titolo":"string","tipo":"forza|corsa|misto|mobilita|riposo","durata_min":60,"riscaldamento":"string","esercizi":[{"nome":"string","serie":4,"reps":"5","carico":"+10 kg","recupero_s":120,"note":"string"}],"corsa":{"tipo":"facile|ripetute|tempo|lungo","distanza_km":6,"durata_min":35,"passo":"5:45/km","descrizione":"string"},"defaticamento":"string"}]}';
 async function genProgram(extra){busy=true;render();
- const prompt=COACH+`\n\nCrea il programma di allenamento settimanale (mesociclo di 4 settimane con progressione) e le indicazioni alimentari per questo atleta.\nPROFILO: ${profTxt()}\nPESO ATTUALE: ${S.weights.length?S.weights[S.weights.length-1].kg+' kg':(S.profile&&S.profile.peso_kg)||'?'}\nSTORICO RECENTE:\n${histTxt(12)}\n${extra?'RICHIESTE DELL’ATLETA: '+extra:''}\n\nRegole: 7 giorni da lun a dom, quelli senza allenamento con tipo "riposo" ed esercizi vuoti; rispetta giorni disponibili, giorni preferiti e durata; integra forza/calisthenics e corsa senza mettere due sedute intense a meno di 24 ore; includi riscaldamento; carichi e ripetizioni realistici rispetto ai livelli dichiarati; reps come stringhe ("5", "8-10", "30 s", "max"); carico come stringa ("corpo libero", "+10 kg", "60 kg"); recupero in secondi; "corsa" solo nei giorni con corsa. Testi brevi: note e progressione massimo 2 frasi, note degli esercizi massimo 6 parole. Nutrizione: kcal stimate con Mifflin-St Jeor per il livello di attività, con deficit o surplus moderato (massimo 15-20%) secondo l’obiettivo e mai sotto il metabolismo basale; proteine 1,6-2,2 g per kg; grassi almeno 0,8 g per kg; carboidrati il resto; 4-6 linee guida pratiche brevi e un esempio di giornata. Struttura JSON: ${PROG_SCHEMA}`;
- try{const P=await askJSON(prompt,{modelTier:'complex',max:8000});if(!P||!Array.isArray(P.giorni))throw{code:'bad'};S.program=P;S.progStart=iso(monday(today()));S.progCreated=iso(today());busy=false;save();render();toast('Programma pronto')}catch(e){aiErr(e)}}/* ============ grafici ============ */
+ const prompt=COACH+`\n\nCrea il programma di allenamento settimanale (mesociclo di 4 settimane con progressione) per questo atleta. Solo allenamento: niente parte alimentare.\nPROFILO: ${profTxt()}\nPESO ATTUALE: ${S.weights.length?S.weights[S.weights.length-1].kg+' kg':(S.profile&&S.profile.peso_kg)||'?'}\nSTORICO RECENTE:\n${histTxt(12)}\n${extra?'RICHIESTE DELL’ATLETA: '+extra:''}\n\nRegole: 7 giorni da lun a dom, quelli senza allenamento con tipo "riposo" ed esercizi vuoti; rispetta giorni disponibili, giorni preferiti e durata; integra forza/calisthenics e corsa senza mettere due sedute intense a meno di 24 ore; includi riscaldamento; carichi e ripetizioni realistici rispetto ai livelli dichiarati; reps come stringhe ("5", "8-10", "30 s", "max"); carico come stringa ("corpo libero", "+10 kg", "60 kg"); recupero in secondi; "corsa" solo nei giorni con corsa. Testi brevi: note e progressione massimo 2 frasi, note degli esercizi massimo 6 parole. Struttura JSON: ${PROG_SCHEMA}`;
+ try{const P=await askJSON(prompt,{modelTier:'complex',max:8000});if(!P||!Array.isArray(P.giorni))throw{code:'bad'};if(S.program&&S.program.nutrizione&&!P.nutrizione)P.nutrizione=S.program.nutrizione;/* i dati vecchi restano salvati, anche se non si mostrano più */S.program=P;S.progStart=iso(monday(today()));S.progCreated=iso(today());busy=false;save();render();toast('Programma pronto')}catch(e){aiErr(e)}}/* ============ grafici ============ */
 const CH={};
 function chart(id,cfg){const el=document.getElementById(id);if(!el)return;cfg.hover=null;CH[id]=cfg;drawC(id);if(el._b)return;el._b=1;
  const mv=e=>{const c=CH[id];if(!c||!c.n)return;const r=el.getBoundingClientRect(),f=(e.clientX-r.left)/r.width;let i=c.bar?Math.floor(f*c.n):Math.round(f*(c.n-1));i=Math.max(0,Math.min(c.n-1,i));if(i!==c.hover){c.hover=i;requestAnimationFrame(()=>drawC(id))}};
@@ -278,7 +270,7 @@ const ic=(k,fill)=>`<svg viewBox="0 0 24 24"${fill?' style="fill:currentColor;st
 const logo=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--fill)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="230 400" transform="rotate(-90 60 60)"/><circle cx="60" cy="60" r="32" fill="none" stroke="var(--fill)" stroke-width="12"/><circle cx="60" cy="60" r="32" fill="none" stroke="var(--green)" stroke-width="12" stroke-linecap="round" stroke-dasharray="120 300" transform="rotate(-90 60 60)"/></svg>`;
 const logoMini=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="46" fill="none" stroke="var(--acc)" stroke-width="16" stroke-dasharray="210 400" stroke-linecap="round" transform="rotate(-90 60 60)"/><circle cx="60" cy="60" r="20" fill="none" stroke="var(--green)" stroke-width="16" stroke-dasharray="80 300" stroke-linecap="round" transform="rotate(-90 60 60)"/></svg>`;
 /* ============ viste ============ */
-function vWelcome(){return`<section class="card empty">${logo}<h1 style="margin:0">Forma</h1><p class="mut">Il tuo coach per palestra e corsa.<br>5 minuti di domande, poi scheda, corsa e alimentazione su misura.</p>
+function vWelcome(){return`<section class="card empty">${logo}<h1 style="margin:0">Forma</h1><p class="mut">Il tuo coach per palestra e corsa.<br>5 minuti di domande, poi scheda e corsa su misura, giorno per giorno.</p>
  ${hasAI()?'<button class="btn" data-act="onbstart">Inizia il colloquio</button>':IN_CLAUDE?'<p class="mut" style="font-size:15px">Sto collegando il coach…</p>':'<button class="btn" data-act="goprof">Collega l’AI</button><p class="mut" style="font-size:13px">Serve una chiave API di Anthropic: si crea in 2 minuti su console.anthropic.com</p>'}
  <button class="btn gray" data-act="imp" style="margin-top:0">Ho un backup</button></section>`}
 const stripTags=t=>String(t).replace(/<PROFILO>[\s\S]*?(<\/PROFILO>|$)/,'').replace(/\[\[[^\]]*\]\]\s*$/,'').trim();
@@ -313,50 +305,52 @@ function monthCal(){const t=today(),m=new Date(t.getFullYear(),t.getMonth()+MO,1
  const mn=m.toLocaleDateString('it-IT',{month:'long'});
  return`<section class="card" id="cal"><div class="calh"><b>${mn[0].toUpperCase()+mn.slice(1)} <span>${m.getFullYear()}</span></b><div>${MO?`<button class="lnk" data-act="mo" data-v="0" style="font-size:15px">Oggi</button>`:''}<button class="ib" data-act="mo" data-v="-1" aria-label="Mese precedente">${ic('l')}</button><button class="ib" data-act="mo" data-v="1" aria-label="Mese successivo">${ic('r')}</button></div></div>
  <div class="cdw">${DL.map(x=>`<span>${x}</span>`).join('')}</div><div class="cgrid${MODX?' sl':''}" style="--dx:${MODX*30}px">${cells}</div>
- <div class="legend"><span class="c-forza"><i></i>fatto</span><span class="c-forza"><i class="o"></i>in programma</span><span class="c-forza"><i style="background:var(--acc)"></i>forza</span><span class="c-corsa"><i style="background:var(--blue)"></i>corsa</span><span class="c-misto"><i style="background:var(--purple)"></i>misto</span></div>
- ${SEL?dayPanel(SEL):''}</section>`}
+ <div class="legend"><span class="c-forza"><i></i>fatto</span><span class="c-forza"><i class="o"></i>in programma</span><span class="c-forza"><i style="background:var(--acc)"></i>forza</span><span class="c-corsa"><i style="background:var(--blue)"></i>corsa</span><span class="c-misto"><i style="background:var(--purple)"></i>misto</span></div> ${SEL?dayPanel(SEL):''}</section>`}
 function dayPanel(di){const d=new Date(di+'T00:00:00'),s=doneOn(di),g=planFor(d),t=today();let body;
  if(s)body=`<button class="row" data-act="sess" data-id="${s.id}" style="padding:0;min-height:0"><span class="ev c-${s.tipo||'forza'}" style="flex:1"><span class="bar4"></span><span class="t"><b>${esc(s.titolo)}</b><small>${s.dopo?'segnato dopo':s.start||''} ·${sesSets(s)?sesSets(s)+' serie':''}${sesKm(s)?' '+it(sesKm(s))+' km':''}${s.rpe?' · fatica '+s.rpe+'/10':''}</small></span><span class="ok">✓</span></span></button>`;
  else if(isTrain(g))body=`<div class="acc c-${g.tipo}${isOpen('d'+di)}" data-k="d${di}"><button class="acch ev" data-act="acc"><span class="bar4"></span><span class="t"><b>${esc(g.titolo)}</b><small>${d<t?'Non segnato':esc(S.set.ora)} ·${esc(g.durata_min||'')}′${(g.esercizi||[]).length?' · '+g.esercizi.length+(g.esercizi.length===1?' esercizio':' esercizi'):''}${g.corsa?' · '+it(num(g.corsa.distanza_km)||0)+' km':''}</small></span><span class="more" aria-hidden="true"></span></button><div class="accb"><div>${exList(g)}${d>=t?`<div class="two" style="margin-top:12px">${canToday()?`<button class="btn gray" data-act="start" data-i="${dow(d)}">${di===iso(t)?'Inizia':'Fallo oggi'}</button>`:''}<button class="btn sec" data-act="calone" data-d="${di}" style="${canToday()?'':'grid-column:1/-1'}">${ic('cal')} Calendario</button></div>`:''}</div></div></div>${d<t?`<button class="btn gray" data-act="logdone" data-d="${di}" style="min-height:44px;margin-top:10px">✓ Segna come fatto</button>`:''}`;
  else body=`<p class="mut" style="font-size:15px">${S.program&&d<pStart()?'Prima del programma':'Riposo'}</p>`;
  return`<div class="dpan"><small>${fdl(d)}</small>${body}</div>`}
-/* ============ alimentazione di oggi ============
-   Il registro del giorno sta in S.daily['2026-12-13'] = {acqua: bicchieri, prot: pasti proteici}.
-   Ogni giorno ha la sua chiave, quindi "si azzera" da solo a mezzanotte. */
-const dayGet=()=>S.daily[iso(today())]||{};
-function dayAdd(k,v,max){const di=iso(today()),o=S.daily[di]=S.daily[di]||{};o[k]=Math.max(0,Math.min(max,(o[k]||0)+v));
- const lim=new Date(today());lim.setDate(lim.getDate()-60);Object.keys(S.daily).forEach(x=>{if(x<iso(lim))delete S.daily[x]});/* tiene solo gli ultimi 60 giorni */
- save();return o[k]}
-const GLASS=.25;/* un bicchiere = 0,25 litri */
-const protPlan=N=>{const P=num(N.proteine_g)||0,m=P>=140?4:3;return{P,m,g:Math.round(P/m/5)*5}};/* proteine divise in pasti da ~30-45 g */
-const protEx=g=>`≈ ${Math.round(g/23*10)*10} g di pollo, o ${Math.max(1,Math.round(g/20))} scatolett${Math.round(g/20)>1?'e':'a'} di tonno, o ${Math.round(g*10/50)*50} g di yogurt greco`;
-function targets(){const N=(S.program||{}).nutrizione||{};if(!N.kcal)return'';const D=dayGet(),L=num(N.acqua_l)||2.5,gl=Math.max(1,Math.round(L/GLASS)),w=D.acqua||0,{P,m,g}=protPlan(N),pd=D.prot||0,tr=isTrain(planFor(today()));
- return`<h2>Alimentazione di oggi<button class="lnk" data-act="nutinfo">Dettagli</button></h2><section class="list">
- <div class="trk" style="--c:var(--cyan)"><span class="t"><b>💧 Acqua ${w>=gl?'<span class="ok">✓</span>':''}</b><small>${it(w*GLASS,2)} di ${it(L)} l · ${w}/${gl} bicchieri</small></span><button class="ib" data-act="day" data-k="acqua" data-v="-1" aria-label="Togli un bicchiere">−</button><button class="pill add" data-act="day" data-k="acqua" data-v="1">+ Bicchiere</button><div class="pb"><i style="width:${Math.min(100,w/gl*100)}%"></i></div></div>
- ${P?`<div class="trk" style="--c:var(--orange)"><span class="t"><b>🍗 Proteine ${pd>=m?'<span class="ok">✓</span>':''}</b><small>${P} g al giorno · ${pd}/${m} pasti</small></span><button class="ib" data-act="day" data-k="prot" data-v="-1" aria-label="Togli un pasto">−</button><button class="pill add" data-act="day" data-k="prot" data-v="1">+ Pasto</button><div class="pb"><i style="width:${Math.min(100,pd/m*100)}%"></i></div><p class="ex2">Un pasto da ${g} g: ${protEx(g)}.</p></div>`:''}
- <button class="nut3" data-act="nutinfo"><span class="r" style="--c:var(--acc)"><i></i><b>${esc(N.kcal)} kcal</b><span>l’energia di tutta la giornata, allenamento compreso</span></span><span class="r" style="--c:var(--blue)"><i></i><b>${esc(N.carboidrati_g)} g carboidrati</b><span>la benzina per forza e corsa</span></span><span class="r" style="--c:var(--purple)"><i></i><b>${esc(N.grassi_g)} g grassi</b><span>olio, frutta secca, pesce: servono anche loro</span></span>
- <span class="p">${tr?'Oggi ti alleni: metti una parte dei carboidrati prima e dopo la seduta.':'Oggi recuperi: tieni le proteine in ogni pasto.'} Non serve contare: guida pratica ed esempio di giornata in Dettagli.</span></button></section>`}
-/* promemoria: allenamenti degli ultimi 7 giorni in programma, non segnati e non scartati con "No, saltato" */
-/* salta: i giorni prima della creazione del programma (progCreated; nei dati vecchi manca e allora non filtra) e il giorno di un allenamento ancora aperto */
+/* ============ segna tutti i passati ============
+   Tutti i giorni passati in programma e non segnati, dall'inizio del programma a ieri.
+   Saltati: oggi, i giorni marcati "saltato", il giorno di un allenamento ancora aperto, i giorni prima di progCreated (se c'è). */
+function pastToMark(){if(!S.program)return[];const ps=pStart();if(!ps)return[];const t=today(),out=[],skip=S.ui.skip||[],from=S.progCreated||'';
+ for(const d=new Date(ps);d<t;d.setDate(d.getDate()+1)){const di=iso(d),g=planFor(d);if(di<from||!isTrain(g)||doneOn(di)||openOn(di)||skip.includes(di))continue;out.push({d:new Date(d),di,g})}return out}
+/* sessione "come da programma" (stima): stessa struttura di "Segna come fatto" */
+const planSession=(di,g)=>({id:uid(),d:di,titolo:g.titolo,tipo:g.tipo,start:'',dopo:true,stima:true,min:(()=>{const m=num(g.durata_min);return m!=null&&m>=1&&m<=600?Math.round(m):null})(),rpe:null,energia:'',dolori:'',note:'',media:[],
+ esercizi:exFromPlan(g,true),corsa:(()=>{const r=runFromPlan(g);if(!r)return null;const k=num(r.km);return{...r,km:k!=null&&k>0&&k<100?r.km:null,sec:null}})()});
+let MARKALL=null;/* elenco da confermare nel foglio */
+const shMarkAll=()=>{const A=MARKALL||[];if(!A.length)return nbF('Segna tutti');const a=A[0].d,b=A[A.length-1].d;
+ return nb2('Segna tutti','domarkall','Segna')+`<div class="list hero"><p class="txt">Segno come fatti <b>${A.length} ${A.length===1?'allenamento':'allenamenti'}</b>${A.length>1?`, dal <b>${fdt(A[0].di)}</b> al <b>${fdt(A[A.length-1].di)}</b>`:` (<b>${fdt(A[0].di)}</b>)`}, come da programma.</p></div>
+ <div class="list" style="margin-top:10px">${A.slice(-8).reverse().map(x=>`<div class="row c-${x.g.tipo}"><span class="dot"></span><span class="t">${esc(x.g.titolo)}<small>${fdt(x.di)}</small></span></div>`).join('')}${A.length>8?`<p class="hint" style="margin:6px 16px 10px">e altri ${A.length-8} più vecchi</p>`:''}</div>
+ <p class="hint">Restano esclusi oggi e i giorni che hai segnato come saltati. Contano per anelli e medaglie; i carichi sono quelli del programma, quindi non contano per i record. Dopo puoi annullare.</p><button class="btn" data-act="domarkall">Segna ${A.length===1?'1 allenamento':A.length+' allenamenti'}</button>`};
+function doMarkAll(){const A=pastToMark();closeSh();MARKALL=null;if(!A.length)return;const oldB=JSON.parse(JSON.stringify(S.badges||{})),ids=[];
+ A.forEach(x=>{const s=planSession(x.di,x.g);ids.push(s.id);addSession(s)});
+ checkBadges(true);save();render();/* medaglie e settimane di fila ricalcolate una volta sola, alla fine */
+ toast(`✓ ${ids.length} ${ids.length===1?'allenamento segnato':'allenamenti segnati'}`,()=>{S.sessions=S.sessions.filter(s=>!ids.includes(s.id));S.badges=oldB;save();render()})}
+/* promemoria: allenamenti degli ultimi 7 giorni in programma, non segnati e non scartati con "No, saltato"
+   salta: i giorni prima della creazione del programma (progCreated; nei dati vecchi manca e allora non filtra) e il giorno di un allenamento ancora aperto */
 const openOn=di=>!!(S.active&&S.active.d===di);
-function unmarked(){if(!S.program)return[];const t=today(),out=[],skip=S.ui.skip||[],from=S.progCreated||'';for(let i=1;i<=7;i++){const d=new Date(t);d.setDate(t.getDate()-i);const di=iso(d),g=planFor(d);if(di<from)break;if(isTrain(g)&&!doneOn(di)&&!openOn(di)&&!skip.includes(di))out.push({d,di,g})}return out}
-function remindCard(){const U=unmarked();if(!U.length)return'';const u=U[0],rd=relDay(u.d);
- return`<div class="banner"><p><b>Ti sei allenato ${rd==='Ieri'?'ieri':esc(rd.toLowerCase())}?</b><small>${esc(u.g.titolo)}${U.length>1?` · +${U.length-1} da segnare`:''}</small></p><button class="btn" data-act="logdone" data-d="${u.di}">✓ Segna</button><button class="ib" data-act="logskip" data-d="${u.di}" aria-label="No, l’ho saltato">✕</button></div>`}
-function vOggi(){if(!S.profile)return S.onb.length?vOnb():vWelcome();const t=today();if(!S.program)return`<h1><small>${fdl(t)}</small>Ciao ${esc(S.profile.nome||'')}</h1><div class="card empty">${logo}<p>${busy?'Preparo scheda, corsa e alimentazione…':'Profilo pronto. Ora il programma.'}</p>${busy?'<span class="typing"><i></i><i></i><i></i></span>':'<button class="btn" data-act="gen">Crea il programma</button>'}</div>`;
+const unmarked=A=>{const lim=new Date(today());lim.setDate(lim.getDate()-7);return A.filter(x=>x.d>=lim).reverse()};
+/* pastToMark() calcolato UNA volta per disegno: serve sia al promemoria sia al pulsante "Segna tutti" */
+function remindCard(){const A=pastToMark(),U=unmarked(A),all=A.length;if(!all)return'';const allBtn=`<button class="lnk" data-act="markall" style="font-size:14px;min-height:30px;text-align:left">Segna tutti i passati come fatti (${all})</button>`;
+ if(!U.length)return`<div class="banner"><p><b>${all} ${all===1?'allenamento passato':'allenamenti passati'} da segnare</b>${allBtn}</p></div>`;const u=U[0],rd=relDay(u.d);
+ return`<div class="banner"><p><b>Ti sei allenato ${rd==='Ieri'?'ieri':esc(rd.toLowerCase())}?</b><small>${esc(u.g.titolo)}${U.length>1?` · +${U.length-1} da segnare`:''}</small>${all>1?allBtn:''}</p><button class="btn" data-act="logdone" data-d="${u.di}">✓ Segna</button><button class="ib" data-act="logskip" data-d="${u.di}" aria-label="No, l’ho saltato">✕</button></div>`}
+function vOggi(){if(!S.profile)return S.onb.length?vOnb():vWelcome();const t=today();if(!S.program)return`<h1><small>${fdl(t)}</small>Ciao ${esc(S.profile.nome||'')}</h1><div class="card empty">${logo}<p>${busy?'Preparo scheda e corsa…':'Profilo pronto. Ora il programma.'}</p>${busy?'<span class="typing"><i></i><i></i><i></i></span>':'<button class="btn" data-act="gen">Crea il programma</button>'}</div>`;
  const last=[...S.sessions].reverse().find(s=>s.feedback),over=weekNo()>(S.program.durata_settimane||4);
  const st=streakW(),nx=nextWorkout(),nm=String(S.profile.nome||'').trim().split(' ')[0];
  return`<h1 style="font-size:30px"><small>${fdl(t)}</small>${greet()}${nm?', '+esc(nm):''}</h1>
  <div class="pills">${st?`<button class="pill" data-act="gostats">🔥 ${st} ${st===1?'settimana':'settimane di fila'}</button>`:''}${nx?`<button class="pill" data-act="cdayg" data-d="${iso(nx.d)}">⏭ ${relDay(nx.d)} <small>${esc(S.set.ora)}</small></button>`:''}${Object.keys(S.badges||{}).length?`<button class="pill" data-act="gostats">🏅 ${Object.keys(S.badges||{}).length} <small>${Object.keys(S.badges||{}).length===1?'medaglia':'medaglie'}</small></button>`:''}</div>
  ${S.active?`<button class="btn" data-act="resume" style="margin:0 0 12px">${ic('play',1)} Riprendi: ${esc(S.active.titolo)}</button>`:''}
  ${remindCard()}
+ ${S.set.salute?`<button class="btn gray" data-act="salutepaste" style="margin:0 0 12px;min-height:44px">❤️ Incolla corsa da Salute</button>`:''}
  ${over&&!busy?`<div class="banner"><p>Il ciclo di ${S.program.durata_settimane||4} settimane è finito. Il coach può prepararti il prossimo.</p><button class="btn" data-act="regen">Rinnova</button></div>`:''}
  ${busy?`<div class="banner"><span class="typing"><i></i><i></i><i></i></span><p>Il coach sta preparando il programma…</p></div>`:''}
  <div>${todayCard()}</div>
- ${targets()}
- <div style="margin-top:26px">${ringsCard()}</div>
- <div>${nextCard()}</div>
  <h2>Calendario<button class="lnk" data-act="addcal">Promemoria su iPhone</button></h2>
  ${monthCal()}
+ <div>${nextCard()}</div>
+ <div style="margin-top:26px">${ringsCard()}</div>
  ${last?`<button class="coachline" data-act="lastfb">${logoMini}<span style="flex:1"><small>Il coach · ${fdt(last.d)}</small><p>${md(last.feedback)}</p></span></button>`:''}`}
 function vSession(){const A=S.active,tot=A.esercizi.reduce((a,e)=>a+e.sets.length,0),ok=A.esercizi.reduce((a,e)=>a+e.sets.filter(x=>x.ok).length,0);
  return`<div class="shead"><div class="r"><b>${esc(A.titolo)}</b><span class="tm" id="elap">${elap()}</span></div>${tot?`<div class="pb"><i style="width:${ok/tot*100}%"></i></div><small class="mut">${ok}/${tot} serie</small>`:''}</div>
@@ -370,8 +364,6 @@ function vSession(){const A=S.active,tot=A.esercizi.reduce((a,e)=>a+e.sets.lengt
  <button class="btn" data-act="finish">Termina allenamento</button>`}
 const elap=()=>{const A=S.active;if(!A||!A.t0)return'';const s=Math.floor((Date.now()-A.t0)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 setInterval(()=>{const e=$('#elap');if(e)e.textContent=elap()},1000);
-function donut(N){const p=N.proteine_g*4,c=N.carboidrati_g*4,f=N.grassi_g*9,t=p+c+f||1,r=48,C=2*Math.PI*r;let o=0;const seg=(v,col)=>{const l=C*v/t,s=`<circle cx="60" cy="60" r="${r}" fill="none" stroke="${col}" stroke-width="16" stroke-dasharray="${Math.max(0,l-2).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-o).toFixed(1)}" transform="rotate(-90 60 60)"/>`;o+=l;return s};
- return`<svg viewBox="0 0 120 120" aria-label="Ripartizione delle calorie">${seg(p,'var(--orange)')}${seg(c,'var(--blue)')}${seg(f,'var(--purple)')}<text x="60" y="60" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">${esc(N.kcal)}</text><text x="60" y="78" text-anchor="middle" font-size="12" fill="var(--mut)">kcal</text></svg>`}
 const pv=v=>v==null||v===''?'':Array.isArray(v)?v.map(pv).filter(Boolean).join(', '):typeof v==='object'?Object.entries(v).map(([k,x])=>pv(x)?k.replace(/_/g,' ')+': '+pv(x):'').filter(Boolean).join(' · '):String(v);
 function vProfilo(){if(!S.profile)return`<h1>Profilo</h1>${aiBlock()}${dataBlock()}`;const P=S.profile,PR=S.program,T=trainDays(),wn=Math.min(weekNo(),PR?PR.durata_settimane||4:4),w=S.weights.length?S.weights[S.weights.length-1].kg:P.peso_kg,ini=(P.nome||'?').trim()[0].toUpperCase();
  const goals=[['Estetica',P.obiettivi_estetici],['Prestazione',P.obiettivi_prestazione],['Corsa',P.corsa&&P.corsa.obiettivi],['Livello',P.esperienza]].filter(x=>pv(x[1]));
@@ -381,12 +373,34 @@ function vProfilo(){if(!S.profile)return`<h1>Profilo</h1>${aiBlock()}${dataBlock
  ${PR?`<h2>Programma</h2><section class="list"><div class="hero" style="padding-bottom:12px"><h3>${esc(PR.nome||'Il tuo programma')}</h3><div class="wk">${Array.from({length:PR.durata_settimane||4},(_,k)=>`<i class="${k<wn?'on':''}"></i>`).join('')}</div><small class="mut">${weekNo()>(PR.durata_settimane||4)?'Ciclo completato: rinnovalo con il coach':'Settimana '+weekNo()+' di '+(PR.durata_settimane||4)}</small>
   <div class="mini" style="margin-top:12px"><span><b>${T.length}</b><small>sedute</small></span><span><b>${it(planKm())} km</b><small>corsa</small></span><span><b>${it(T.reduce((a,g)=>a+(+g.durata_min||0),0)/60)} h</b><small>a settimana</small></span></div></div>
   ${PR.note||PR.progressione?`<div class="acc${isOpen('pinfo')}" data-k="pinfo"><button class="acch" data-act="acc"><span class="t">Come funziona</span><span class="more" aria-hidden="true"></span></button><div class="accb"><div><p class="txt" style="padding-top:8px">${md([PR.note,PR.progressione].filter(Boolean).join('\n\n'))}</p></div></div></div>`:''}
-  ${PR.nutrizione&&PR.nutrizione.kcal?`<div class="acc${isOpen('pnut')}" data-k="pnut"><button class="acch" data-act="acc"><span class="t">Alimentazione<small>${esc(PR.nutrizione.kcal)} kcal al giorno</small></span><span class="more" aria-hidden="true"></span></button><div class="accb"><div style="padding-top:10px">${nutBody()}</div></div></div>`:''}</section>
+</section>
   <button class="btn gray" data-act="regen">Rifai il programma con il coach</button>`:''}
- ${prefBlock()}${notifBlock()}${aiBlock()}${dataBlock()}`}
-const nutBody=()=>{const N=S.program.nutrizione||{};return`<div class="donut">${donut(N)}<div class="leg"><div><small style="color:var(--orange)">Proteine</small><b>${esc(N.proteine_g)} g</b></div><div><small style="color:var(--blue)">Carboidrati</small><b>${esc(N.carboidrati_g)} g</b></div><div><small style="color:var(--purple)">Grassi</small><b>${esc(N.grassi_g)} g</b></div></div></div>
- ${(N.linee||[]).length?`<div class="exl">${N.linee.map(l=>`<div><span>${esc(l)}</span></div>`).join('')}</div>`:''}${(N.esempio_giornata||[]).length?`<h3 style="margin-top:14px">Esempio di giornata</h3><div class="exl">${N.esempio_giornata.map(m=>`<div><span>${esc(m.pasto)}<small>${esc(m.cosa)}</small></span></div>`).join('')}</div>`:''}
- <p class="hint" style="margin:8px 0 0">Acqua: circa ${it(num(N.acqua_l)||2.5)} litri al giorno. Stime per una persona sana: con condizioni particolari senti un medico o un nutrizionista.</p>`};
+ ${prefBlock()}${notifBlock()}${saluteBlock()}${aiBlock()}${dataBlock()}`}
+/* ============ Collega Salute (Fitness) ============
+   Guida per il Comando rapido: è l'unico modo per portare in Forma i dati di Salute (un'app web non può leggerli). */
+const SALURL='https://dccxli-741.github.io/FORMA/#segna?tipo=corsa&km=';
+function saluteBlock(){return`<h2>Collega Salute (Fitness)</h2><div class="list">
+ <label class="row" for="salutesw"><span class="t">“Incolla da Salute” in Oggi<small>un tocco dopo la corsa con l’Apple Watch</small></span><input type="checkbox" class="sw" id="salutesw" ${S.set.salute?'checked':''}></label>
+ <button class="row chev" data-act="salutepaste"><span class="t">Incolla da Salute<small>legge i dati copiati dal Comando rapido</small></span></button>
+ <button class="row chev" data-act="saluteprova"><span class="t">Prova il collegamento<small>apre il foglio con dati di esempio, senza salvare</small></span></button>
+ <div class="acc${isOpen('salg')}" data-k="salg"><button class="acch" data-act="acc"><span class="t">Come creare il Comando rapido<small>10 minuti, una volta sola</small></span><span class="more" aria-hidden="true"></span></button><div class="accb"><div>
+ <p class="txt" style="padding-top:8px;font-size:15px">Forma non può leggere Salute da sola: lo fa per lei un Comando rapido. Alla fine di una corsa con l’Apple Watch il Comando legge km e minuti e li copia; tu apri Forma, tocchi <b>Incolla da Salute</b> e poi <b>Salva</b>.</p>
+ <h3 style="margin-top:12px;font-size:16px">1 · Il Comando “Forma corsa” (app Comandi › +)</h3><ol class="steps">
+ <li><b>Attendi</b> 30-60 secondi: Salute ha bisogno di un momento per ricevere i dati dall’Apple Watch.</li>
+ <li><b>Trova campioni di Salute</b>: tipo <b>Allenamenti</b> (se c’è nella tua versione di iOS), ordina per <b>Data di fine</b>, <b>Prima i più recenti</b>, limite <b>1</b>. Prendi <b>Distanza</b> (in km) e <b>Durata</b> dell’ultimo allenamento.</li>
+ <li>Durata in <b>minuti</b>: <b>Converti misurazione</b> in minuti oppure <b>Ottieni dettagli › Durata</b> in minuti (se presente). Se arrivano secondi, Forma avvisa “durata non valida”.</li>
+ <li>Se il tipo Allenamenti non c’è: <b>Trova campioni di Salute</b> di tipo <b>Distanza camminata + corsa</b> con <b>Data di inizio</b> “nelle ultime 2 ore”, poi <b>Calcola statistiche › Somma</b>. Per i minuti usa i <b>Minuti di esercizio</b> delle ultime 2 ore (sommati) oppure <b>Chiedi input</b> “Quanti minuti?”. Nota: così somma anche le camminate di quelle 2 ore.</li>
+ <li><b>Arrotonda numero</b> sulla distanza (1 decimale) e sui minuti (0 decimali). <b>Formatta data</b> sulla <b>Data di fine</b> dell’allenamento, formato personalizzato <code>yyyy-MM-dd</code>.</li>
+ <li><b>Testo</b>: <code>${esc(SALURL)}</code>[Distanza]<code>&amp;min=</code>[Minuti]<code>&amp;data=</code>[Data formattata]</li>
+ <li><b>Mostra risultato</b> con il Testo: solo per la prima prova, per controllare che sia giusto. Poi puoi toglierlo.</li>
+ <li><b>Copia negli appunti</b> il Testo, poi <b>Mostra notifica</b> “Corsa pronta: apri Forma e tocca Incolla da Salute”. La prima volta iOS chiede “Consenti incolla”: tocca Consenti. Il testo resta negli appunti finché non copi altro; Forma riconosce se l’hai già importato.</li></ol>
+ <h3 style="margin-top:12px;font-size:16px">2 · Automazione con l’Apple Watch</h3><ol class="steps">
+ <li>Comandi › <b>Automazione</b> › <b>+</b> › <b>Allenamento Apple Watch</b> › <b>Termina</b>; se puoi scegliere il tipo, scegli <b>Corsa</b>.</li>
+ <li>Se presente nella tua versione di iOS, scegli <b>Esegui subito</b> (o disattiva <b>Chiedi prima di eseguire</b>), altrimenti a fine corsa ti chiede conferma.</li>
+ <li>Azione: <b>Esegui comando</b> › “Forma corsa”.</li></ol>
+ <p class="hint" style="margin:6px 0 10px">In alternativa, senza automazione: aggiungi il comando “Forma corsa” come widget e toccalo a fine corsa. I nomi delle azioni possono cambiare un po’ con la versione di iOS.</p>
+ <p class="hint" style="margin:0 0 10px">Perché “copia” e non “apri il link”: su iPhone i link si aprono in Safari, che ha una memoria separata dall’app sulla Home. Se usi Forma da Safari puoi invece usare <b>Apri URL</b> con lo stesso Testo.</p>
+ </div></div></div></div>`}
 const prefBlock=()=>`<h2>Allenamento</h2><div class="list"><label class="row" for="suono"><span class="t">Suono a fine recupero<small>tre bip quando puoi ripartire</small></span><input type="checkbox" class="sw" id="suono" ${S.set.suono?'checked':''}></label></div>`;
 /* ============ notifiche ============
    Su iPhone le notifiche web esistono solo con l'app installata sulla Home (iOS 16.4+) e dopo il permesso.
@@ -408,10 +422,10 @@ function aiBlock(){const k=getKey();return`<h2>Coach AI</h2>${IN_CLAUDE?`<div cl
  <p class="hint" id="keyst">${KEYMSG?KEYMSG:k?'Chiave salvata solo su questo telefono.':'Crea un account su console.anthropic.com, carica un piccolo credito, imposta un limite di spesa e crea una chiave. Resta solo su questo telefono.'}</p>`}`}
 const dataBlock=()=>`<h2>Dati</h2><div class="list"><button class="row chev" data-act="export"><span class="t">Esporta backup<small>per spostare i dati o conservarli</small></span></button><button class="row chev" data-act="imp"><span class="t">Importa backup<small>sostituisce i dati attuali</small></span></button>
  ${S.profile?'<button class="row chev" data-act="editprof"><span class="t">Rifai il colloquio iniziale<small>se cambiano obiettivi o abitudini</small></span></button>':''}</div>
- <p class="hint">${ref?'Dati salvati nel tuo account Claude, visibili solo a te.':'Dati salvati solo su questo telefono: fai un backup ogni tanto.'} Il coach usa l’intelligenza artificiale di Claude: può sbagliare e non sostituisce medico, fisioterapista o nutrizionista.</p><p class="hint">Forma ${VER}</p>`;
+ <p class="hint">${ref?'Dati salvati nel tuo account Claude, visibili solo a te.':'Dati salvati solo su questo telefono: fai un backup ogni tanto.'} Il coach usa l’intelligenza artificiale di Claude: può sbagliare e non sostituisce medico o fisioterapista.</p><p class="hint">Forma ${VER}</p>`;
 function vCoach(){if(!S.profile)return vOggi();return`<h1>Coach</h1>${!hasAI()?`<div class="card"><p>Per parlare con il coach collega l’AI.</p><button class="btn" data-act="goprof">Collega l’AI</button></div>`:''}
  ${chatHTML(S.coach,busy?(PEND||true):null)}
- ${!busy&&hasAI()?`<div class="qr" style="margin:6px 0">${['Oggi ho solo 30 minuti','Cosa mangio stasera?','Sono stanco','Come sto andando?'].map(q=>`<button data-act="cq" data-q="${q}">${q}</button>`).join('')}</div>`:''}
+ ${!busy&&hasAI()?`<div class="qr" style="margin:6px 0">${['Oggi ho solo 30 minuti','Ho saltato un allenamento','Sono stanco','Come sto andando?'].map(q=>`<button data-act="cq" data-q="${q}">${q}</button>`).join('')}</div>`:''}
  <div class="composer"><button class="send" data-act="media" data-for="coach" aria-label="Allega foto o video" style="background:var(--fill);color:var(--ink)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="msg" rows="1" placeholder="Scrivi al coach…" aria-label="Messaggio al coach"></textarea><button class="send" data-act="csend" aria-label="Invia" ${busy?'disabled':''}><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>`}
 const V={oggi:vOggi,progressi:vProgr,coach:vCoach,profilo:vProfilo};
 function render(){let h=location.hash.slice(1);if(h==='programma')h='profilo';const k=V[h]?h:'oggi';document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+k));
@@ -478,7 +492,7 @@ async function onbTurn(text){if(busy||!hasAI())return;if(text)S.onb.push({role:'
  const msgs=S.onb.map((m,i)=>({role:m.role,content:i===0?ONB+'\n\n'+m.content:m.content}));
  try{const r=await ask(msgs,{cache:false,onText:({text})=>{PEND=text;const p=$('#pend');if(p)p.innerHTML=md(stripTags(text))}});const t=r.text||PEND||'';S.onb.push({role:'assistant',content:t});busy=false;PEND=null;
   const m=t.match(/<PROFILO>([\s\S]*?)<\/PROFILO>/);if(m){try{S.profile=JSON.parse(m[1]);if(S.profile.peso_kg)S.weights.push({d:iso(today()),kg:+S.profile.peso_kg});save();render();genProgram();return}catch(e){}}save();render()}catch(e){if(text)S.onb.pop();aiErr(e)}}
-function ctx(){const A=S.active;return COACH+`\n\nPROFILO ATLETA: ${profTxt()}\nPROGRAMMA ATTUALE (settimana ${weekNo()}):\n${progTxt()}\nNUTRIZIONE: ${JSON.stringify((S.program||{}).nutrizione||{})}\nULTIMI ALLENAMENTI:\n${histTxt(8)}\nPESO: ${S.weights.slice(-5).map(w=>w.d+' '+w.kg+'kg').join(', ')||'-'}\nOGGI: ${DLONG[dow(today())]} ${iso(today())}${A?`\nALLENAMENTO IN CORSO: ${A.titolo}`:''}\n\nRispondi in modo breve e pratico (massimo 6-8 righe, elenchi puntati quando servono), come un coach che conosce bene l’atleta.`}
+function ctx(){const A=S.active;return COACH+`\n\nPROFILO ATLETA: ${profTxt()}\nPROGRAMMA ATTUALE (settimana ${weekNo()}):\n${progTxt()}\nULTIMI ALLENAMENTI:\n${histTxt(8)}\nPESO: ${S.weights.slice(-5).map(w=>w.d+' '+w.kg+'kg').join(', ')||'-'}\nOGGI: ${DLONG[dow(today())]} ${iso(today())}${A?`\nALLENAMENTO IN CORSO: ${A.titolo}`:''}\n\nRispondi in modo breve e pratico (massimo 6-8 righe, elenchi puntati quando servono), come un coach che conosce bene l’atleta.`}
 async function coachTurn(text,images,thumb){if(busy||!hasAI())return;S.coach.push({role:'user',content:text,img:thumb||''});busy=true;PEND=null;render();
  const msgs=S.coach.slice(-14).map(m=>({role:m.role,content:m.content}));while(msgs.length&&msgs[0].role!=='user')msgs.shift();msgs[0]={role:'user',content:ctx()+'\n\n'+msgs[0].content};
  try{const o={cache:false,onText:({text})=>{PEND=text;const p=$('#pend');if(p)p.innerHTML=md(text)}};if(images&&images.length&&canImg())o.images=images;const r=await ask(msgs,o);S.coach.push({role:'assistant',content:r.text||PEND||''});busy=false;PEND=null;save();render()}catch(e){S.coach.pop();aiErr(e)}}/* ============ allenamento ============ */
@@ -514,16 +528,63 @@ function addSession(ses){const i=S.sessions.findIndex(s=>s.d>ses.d);if(i<0)S.ses
 function openLog(di){const d=new Date(di+'T00:00:00'),g=planFor(d);if(!isTrain(g)){toast('Nessun allenamento in programma quel giorno');return}if(doneOn(di)){toast('Già segnato');return}if(openOn(di)){toast('Questo allenamento è ancora aperto: usa Riprendi e poi Termina');return}if(d>today())return;
  LOG={d:di,titolo:g.titolo,tipo:g.tipo,min:g.durata_min||'',rpe:6,note:'',piano:true,esercizi:exFromPlan(g,true),corsa:runFromPlan(g)};openSh(shLog)}
 function reLog(){const y=$('#sc').scrollTop;openSh(shLog);$('#sc').scrollTop=y}/* ridisegna il foglio senza farlo saltare in alto */
-function saveLog(){const L=LOG;if(!L)return;if(doneOn(L.d)){closeSh();toast('Già segnato');return}if(openOn(L.d)){closeSh();toast('Questo allenamento è ancora aperto');return}
- /* controlli: durata tra 1 e 600 minuti, km maggiori di 0; altrimenti il campo resta vuoto (null) */
+function saveLog(){const L=LOG;if(!L)return;if(L.prova){LOG=null;closeSh();toast('Era una prova: non ho salvato niente');return}if(doneOn(L.d)){closeSh();toast('Già segnato');return}if(openOn(L.d)){closeSh();toast('Questo allenamento è ancora aperto');return}
+ /* controlli: durata tra 1 e 600 minuti, km tra 0 e 100; altrimenti il campo resta vuoto (null) */
  const mn=num(L.min),okMin=mn!=null&&mn>=1&&mn<=600,km=L.corsa?num(L.corsa.km):null;
- /* stima:true = serie prese dal programma senza correzioni a mano: non contano per record e "ultima volta" */
- const ses={id:uid(),d:L.d,titolo:L.titolo,tipo:L.tipo,start:'',dopo:true,stima:!L.edited,min:okMin?Math.round(mn):null,rpe:+L.rpe||null,energia:'',dolori:'',note:String(L.note||'').trim(),media:[],
+ /* stima:true = serie prese dal programma senza correzioni a mano: non contano per record e "ultima volta".
+    Con i dati di Salute (fonte) km e minuti sono veri: è "stima" solo se ci sono serie del programma non corrette */
+ const stima=L.fonte?(!L.edited&&L.esercizi.some(e=>e.sets.length)):!L.edited;
+ const ses={id:uid(),d:L.d,titolo:L.titolo,tipo:L.tipo,start:'',dopo:true,stima,...(L.fonte?{fonte:L.fonte}:{}),min:okMin?Math.round(mn):null,rpe:+L.rpe||null,energia:'',dolori:'',note:String(L.note||'').trim(),media:[],
   esercizi:L.esercizi.map(e=>({nome:e.nome,target:e.target,rec:e.rec,note:e.note,sets:e.sets.map(s=>({reps:s.reps,kg:s.kg,ok:!!s.ok}))})),
-  corsa:L.corsa?{tipo:L.corsa.tipo,obiettivo:L.corsa.obiettivo,km:km!=null&&km>0?L.corsa.km:null,t:L.corsa.t,sec:parseTime(L.corsa.t)}:null};
+  corsa:L.corsa?{tipo:L.corsa.tipo,obiettivo:L.corsa.obiettivo,km:km!=null&&km>0&&km<100?L.corsa.km:null,t:L.corsa.t,sec:parseTime(L.corsa.t)}:null};
+ if(!ses.stima)delete ses.stima;if(L.fonte&&L.raw)S.ui.lastSal=L.raw;/* ricorda gli ultimi dati di Salute importati: niente doppioni */
  addSession(ses);
  LOG=null;save();const nb=checkBadges(true);render();openSh(shSess(ses.id));confetti(60);
  toast(nb.length?`${nb[0][1]} Medaglia sbloccata: ${nb[0][2]}`:'✓ Allenamento segnato')}
+/* ============ dati da Salute di iPhone (tramite Comando rapido) ============
+   Un'app web non può leggere Salute. Il Comando rapido legge i dati e li passa a Forma come testo:
+   #segna?tipo=corsa&km=5.2&min=31&data=2026-12-13  (data facoltativa = oggi; km e min facoltativi).
+   Forma NON salva da sola: apre il foglio "Segna come fatto" precompilato e aspetta il tocco su Salva. */
+let SAL=null;/* dati di Salute in attesa di conferma (per "aggiorna la sessione esistente") */
+const FORMA_URL='https://dccxli-741.github.io/FORMA/';
+/* accetta solo testi che iniziano con l'indirizzo di Forma o con "#segna?"; restituisce i parametri oppure null */
+function parseSegna(txt){const s=String(txt||'').trim();let q=null;
+ if(s.startsWith('#segna?'))q=s.slice(7);else if(s.startsWith(FORMA_URL)){const i=s.indexOf('#segna?');if(i>=0)q=s.slice(i+7)}
+ if(q==null)return null;const p=new URLSearchParams(q.split('#')[0]);const o={};p.forEach((v,k)=>o[k]=v);return o}
+/* controlla i dati: restituisce {di,km,min,bad} oppure {err} */
+function checkSalute(o){const t=today();let di=iso(t);
+ const tp=String(o.tipo??'').trim().toLowerCase();if(tp&&tp!=='corsa')return{err:'tipo “'+String(o.tipo).slice(0,20)+'” non gestito (solo corsa)'};
+ if(o.data!=null&&o.data!==''){const v=String(o.data).trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||iso(new Date(v+'T00:00:00'))!==v)return{err:'la data non è valida'};if(v>di)return{err:'la data è nel futuro'};
+  const lim=new Date(t);lim.setDate(lim.getDate()-60);if(v<iso(lim))return{err:'la data è più vecchia di 60 giorni'};di=v}
+ const km0=o.km!=null&&o.km!==''?num(o.km):null,mn0=o.min!=null&&o.min!==''?num(o.min):null;
+ const km=km0!=null&&km0>0&&km0<100?Math.round(km0*100)/100:null,min=mn0!=null&&mn0>=1&&mn0<=600?Math.round(mn0):null;
+ /* minuti tra 600 e 36000: probabilmente sono SECONDI. Non li converte da sola: avvisa */
+ const secs=mn0!=null&&mn0>600&&mn0<=36000;
+ if(km==null&&min==null)return{err:secs?'durata non valida: controlla il Comando':'mancano km e minuti validi'};
+ return{di,km,min,secs,bad:(o.km&&km==null)||(o.min&&min==null&&!secs)}}
+const isRunSes=s=>!!(s.corsa||s.tipo==='corsa'||s.tipo==='misto');
+function openSalute(o,prova){if(!o){toast('Questi non sono dati di Salute per Forma');return}if(!S.profile||!S.program){toast('Prima crea profilo e programma');return}
+ const c=checkSalute(o);if(c.err){toast('Dati da Salute non validi: '+c.err);return}
+ /* chiave dei dati (giorno|km|min): se è uguale all'ultima importata, è un doppione */
+ const raw=c.di+'|'+(c.km??'')+'|'+(c.min??'');if(!prova&&S.ui.lastSal===raw){toast('Questi dati di Salute sono già stati importati');return}
+ if(openOn(c.di)){toast('Quel giorno c’è un allenamento ancora aperto: usa Riprendi');return}
+ if(c.secs)toast('Durata non valida: controlla il Comando (sembrano secondi)');else if(c.bad)toast('Alcuni dati non erano validi e sono stati ignorati');
+ const ex=doneOn(c.di);if(ex){if(prova){toast('Il collegamento funziona. Oggi è già segnato: con dati veri ti chiederei se aggiornarlo');return}
+  if(!isRunSes(ex)){toast('Quel giorno c’è già un allenamento diverso: «'+ex.titolo+'»');return}SAL={...c,id:ex.id,raw};openSh(shSaluteUpd);return}
+ const d=new Date(c.di+'T00:00:00'),g=planFor(d),run=isTrain(g)&&g.corsa,kmTxt=c.km!=null?String(c.km).replace('.',','):'';/* km solo da Salute, mai dal programma */
+ LOG=run?{d:c.di,titolo:g.titolo,tipo:g.tipo,min:c.min??'',rpe:6,note:'',piano:true,esercizi:exFromPlan(g,true),corsa:{...runFromPlan(g),km:kmTxt}}
+  :{d:c.di,titolo:'Corsa (da Salute)',tipo:'corsa',min:c.min??'',rpe:6,note:'',piano:true,esercizi:[],corsa:{tipo:'',obiettivo:'',km:kmTxt,t:''},altro:isTrain(g)?g.titolo:''};
+ LOG.fonte='salute';LOG.prova=!!prova;LOG.raw=prova?'':raw;closeSh();openSh(shLog)}
+const shSaluteUpd=()=>{const s=SAL&&S.sessions.find(x=>x.id===SAL.id);if(!s)return nbF('Salute');return nb2('Da Salute','saluteupd','Aggiorna')+`<div class="list hero"><p class="txt">${esc(fdl(new Date(SAL.di+'T00:00:00')))}: hai già segnato <b>${esc(s.titolo)}</b>.<br>Vuoi aggiornare quella sessione con i dati di Salute (${[SAL.km!=null?`<b>${it(SAL.km,2)} km</b>`:'',SAL.min!=null?`<b>${SAL.min} min</b>`:''].filter(Boolean).join(', ')})?</p></div><p class="hint">Non viene creato un secondo allenamento. Dopo puoi annullare.</p><button class="btn" data-act="saluteupd">Aggiorna km e minuti</button>`};
+function saluteUpdate(){const s=SAL&&S.sessions.find(x=>x.id===SAL.id);if(!s||!isRunSes(s)){closeSh();return}const copia=JSON.parse(JSON.stringify(s)),oldB=JSON.parse(JSON.stringify(S.badges||{})),oldL=S.ui.lastSal;
+ /* nuovi km: il tempo e il passo vecchi non valgono più */
+ if(SAL.km!=null){s.corsa=s.corsa||{tipo:'',obiettivo:''};s.corsa.km=String(SAL.km).replace('.',',');s.corsa.t='';s.corsa.sec=null}if(SAL.min!=null)s.min=SAL.min;s.fonte='salute';
+ if(!(s.esercizi||[]).some(e=>e.sets.length))delete s.stima;if(SAL.raw)S.ui.lastSal=SAL.raw;SAL=null;save();checkBadges(true);render();openSh(shSess(s.id));
+ toast('✓ Aggiornato con i dati di Salute',()=>{const i=S.sessions.findIndex(x=>x.id===copia.id);if(i>=0)S.sessions[i]=copia;S.badges=oldB;S.ui.lastSal=oldL;closeSh();save();render()})}
+/* link aperto con #segna?...: legge i dati, poi pulisce l'indirizzo così un ricaricamento non lo riapre */
+function readSegnaHash(){if(!location.hash.startsWith('#segna'))return false;const o=parseSegna(location.hash);history.replaceState(null,'',location.pathname+location.search);closeSh();render();openSalute(o);return true}
+/* incolla dagli appunti (per l'app installata sulla Home, vedi guida) */
+async function pasteSalute(){let t='';try{t=await navigator.clipboard.readText()}catch(e){toast('Non riesco a leggere gli appunti');return}const o=parseSegna(t);if(!o){toast('Negli appunti non ci sono dati di Salute per Forma');return}openSalute(o)}
 /* elimina una sessione; con "Annulla" la rimette dov'era. Toglie le medaglie che non valgono più */
 function delSession(id){const i=S.sessions.findIndex(x=>x.id===id);if(i<0)return;const s=S.sessions.splice(i,1)[0],oldB=JSON.parse(JSON.stringify(S.badges||{}));/* copia delle medaglie, per l'Annulla */
  const z=badgeStats();BADGES.forEach(b=>{if(S.badges&&S.badges[b[0]]&&!b[4](z))delete S.badges[b[0]]});save();closeSh();render();
@@ -533,7 +594,9 @@ async function askFb(id){const s=S.sessions.find(x=>x.id===id);if(!s||FBID||!has
  const prompt=ctx()+`\n\n${s.dopo?'L’atleta ha segnato DOPO, senza registrarlo in diretta, questo allenamento':'L’atleta ha fatto questo allenamento'} del ${s.d}${s.dopo?' (dati approssimativi)':''}.\nPIANO: ${JSON.stringify(planFor(new Date(s.d+'T00:00:00')))}\nESEGUITO: ${JSON.stringify({esercizi:(s.esercizi||[]).map(e=>({nome:e.nome,obiettivo:e.target,serie:e.sets})),corsa:s.corsa,minuti:s.min})}\nFATICA (RPE 1-10): ${s.rpe||'-'}; NOTE: ${s.note||'-'}\n\nDai un commento da coach in 2-3 frasi brevi. Non proporre modifiche al programma. Rispondi solo con il testo.`;
  try{const r=await ask(prompt,{modelTier:'default'});const x=S.sessions.find(q=>q.id===id);if(x)x.feedback=String(r.text||'').trim()||'Allenamento registrato.';FBID='';save();render()}catch(e){FBID='';aiErr(e)}}
 const shLog=()=>{const L=LOG;if(!L)return nbF('');const d=new Date(L.d+'T00:00:00'),tot=L.esercizi.reduce((a,e)=>a+e.sets.length,0),ok=L.esercizi.reduce((a,e)=>a+e.sets.filter(x=>x.ok).length,0);
- return nb2('Segna come fatto','logsave','Salva')+`<p class="hint" style="margin:0 16px 10px"><b>${esc(L.titolo)}</b> · ${relDay(d)}${relDay(d)==='Oggi'||relDay(d)==='Ieri'?' · '+fds(d):''}</p>
+ return nb2('Segna come fatto','logsave','Salva')+`<p class="hint" style="margin:0 16px 10px"><b>${esc(L.titolo)}</b> · ${fdl(d)}${relDay(d)==='Oggi'||relDay(d)==='Ieri'?' ('+relDay(d).toLowerCase()+')':''}</p>
+ ${L.altro?`<div class="banner"><p><b>Quel giorno era in programma «${esc(L.altro)}»</b><small>Salvando la corsa, il giorno risulterà fatto. Decidi tu se salvare.</small></p></div>`:''}
+ ${L.fonte?`<div class="banner" style="box-shadow:inset 0 0 0 1.5px var(--red)"><p>❤️ <b>${L.prova?'Prova del collegamento':'Dati da Salute di iPhone'}</b><small>${L.prova?'Sono dati di esempio: tocca Annulla per non salvarli.':'Controlla km e minuti, poi tocca Salva.'}</small></p></div>`:''}
  <div class="list"><div class="f"><label for="lg-min">Durata (minuti)</label><input id="lg-min" inputmode="numeric" data-log="min" value="${esc(L.min)}"></div>
  ${L.corsa?`<div class="f"><label for="lg-km">Corsa km</label><input id="lg-km" inputmode="decimal" data-log="km" value="${esc(L.corsa.km)}"></div><div class="f"><label for="lg-t">Tempo (mm:ss)</label><input id="lg-t" data-log="t" value="${esc(L.corsa.t)}" placeholder="facoltativo"></div>`:''}</div>
  <div class="list hero" style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span>Fatica</span><b id="lg-rpev" style="font-size:28px">${L.rpe}/10</b></div><input type="range" id="lg-rpe" data-log="rpe" min="1" max="10" value="${L.rpe}" aria-label="Fatica da 1 a 10"><div style="display:flex;justify-content:space-between"><small class="mut">facile</small><small class="mut">al limite</small></div></div>
@@ -611,7 +674,6 @@ const shDebrief=()=>{const s=S.sessions.find(x=>x.id===DEBID)||S.sessions[S.sess
  <div class="kpi" style="margin-bottom:10px"><div><small>Serie</small><b>${sesSets(s)}</b></div><div><small>Durata</small><b>${s.min??'—'}′</b></div><div><small>Fatica</small><b>${s.rpe||'—'}/10</b></div></div>`+(busy?`<div class="list hero"><p>Il coach analizza l’allenamento…</p><span class="typing" style="margin-top:8px"><i></i><i></i><i></i></span></div>`:`${s.feedback?`<div class="list hero"><p class="txt">${md(s.feedback)}</p></div>`:''}${chgList(s)}`)+`<button class="btn sec" data-act="share" data-id="${s.id}">Condividi l’allenamento</button>`};
 const shWeight=()=>nb2('Peso','sweight','Salva')+`<div class="list"><div class="f"><label for="w-kg">Peso di oggi kg</label><input id="w-kg" inputmode="decimal" placeholder="${S.weights.length?it(S.weights[S.weights.length-1].kg):'75,5'}"></div></div><p class="hint">Meglio una volta a settimana, al mattino, sempre alla stessa ora.</p>`;
 const shRegen=()=>nb2('Nuovo programma','doregen','Crea')+`<div class="chips" style="margin:0 0 10px">${['Più corsa','Più forza','Un giorno in più','Un giorno in meno','Sedute più corte','Gara di 10 km'].map(x=>`<button data-act="rgc" data-v="${x}">${x}</button>`).join('')}</div><textarea class="note" id="rg" placeholder="Cosa vuoi cambiare? (facoltativo)"></textarea><p class="hint">Il coach tiene conto di profilo, storico e progressi.</p>`;
-const shNutInfo=()=>nbF('Alimentazione')+`<div class="card">${nutBody()}</div>`;
 const shWk=()=>{const R=weekRings(),ss=S.sessions.filter(s=>inWeek(s,0));return nbF('Questa settimana')+`<div class="card enter"><div class="rings">${R.html}</div></div>
  <h2>Sedute fatte</h2><div class="list">${ss.map(sRow).join('')||'<p class="mut" style="padding:14px 16px">Ancora nessuna. Si parte!</p>'}</div><p class="hint">Gli anelli si chiudono quando completi gli allenamenti, i km di corsa e il tempo previsti per la settimana.</p>`};
 const shFb=()=>{const s=[...S.sessions].reverse().find(x=>x.feedback);return nbF('Il coach')+`<p class="hint" style="margin:0 16px 8px">${esc(s.titolo)} · ${fdt(s.d)}</p><div class="list hero"><p class="txt">${md(s.feedback)}</p></div>${chgList(s)}<button class="btn sec" data-act="gocoach">Rispondi al coach</button>`};
@@ -626,7 +688,7 @@ function shCal(){const all=calEvents(true),ev=all.filter(x=>!CALX.has(x.k));retu
 const shIcsHelp=()=>nbF('Calendario di iPhone')+`<div class="list hero"><p class="txt">Se si è aperto il Calendario, tocca <b>Aggiungi tutti</b>.</p></div><p class="hint">Non si è aperto? Condividi il file e scegli Calendario, oppure salvalo in File e aprilo da lì.</p><button class="btn" data-act="icsshare">Condividi il file del calendario</button>`;
 function shSess(id){return()=>{const s=S.sessions.find(x=>x.id===id);if(!s)return nbF('');return nbF(esc(s.titolo))+`<p class="hint" style="margin:0 16px 10px">${fdt(s.d)} · ${s.dopo?'segnato dopo'+(s.min?' · '+s.min+'′':''):(s.start||'')+(s.fine?'–'+s.fine:'')}</p>
  <div class="kpi" style="margin-bottom:10px"><div><small>Serie</small><b>${sesSets(s)}</b></div><div><small>${sesKm(s)?'Km':'Durata'}</small><b>${sesKm(s)?it(sesKm(s)):(s.min??'—')+'′'}</b></div><div><small>Fatica</small><b>${s.rpe||'—'}/10</b></div></div>
- <div class="list">${(s.esercizi||[]).map(e=>`<div class="ex"><h3>${esc(e.nome)}</h3><p class="note">${e.sets.filter(x=>x.ok).map(x=>`${esc(x.reps||'?')}${x.kg?' @ '+esc(x.kg)+' kg':''}`).join(' · ')||'nessuna serie'}</p></div>`).join('')}${sesKm(s)?`<div class="ex"><h3>Corsa</h3><p class="note">${it(sesKm(s))} km · ${esc(s.corsa.t||'')} · ${pace(sesKm(s),parseTime(s.corsa.t))}</p></div>`:''}</div>
+ <div class="list">${(s.esercizi||[]).map(e=>`<div class="ex"><h3>${esc(e.nome)}</h3><p class="note">${e.sets.filter(x=>x.ok).map(x=>`${esc(x.reps||'?')}${x.kg?' @ '+esc(x.kg)+' kg':''}`).join(' · ')||'nessuna serie'}</p></div>`).join('')}${sesKm(s)?`<div class="ex"><h3>Corsa</h3><p class="note">${[it(sesKm(s))+' km',s.min&&!s.corsa.t?s.min+'′':esc(s.corsa.t||''),pace(sesKm(s),parseTime(s.corsa.t)||(s.fonte&&s.min?s.min*60:null)),s.fonte==='salute'?'❤️ da Salute':''].filter(Boolean).join(' · ')}</p></div>`:''}</div>
  ${s.note?`<h2>Sensazioni</h2><div class="list hero"><p style="font-size:15px">${esc(s.note)}</p></div>`:''}${(s.media||[]).length?`<div class="media">${s.media.map(m=>m.type==='video'?`<video src="${esc(m.url)}" controls playsinline></video>`:`<img src="${esc(m.url)}" alt="">`).join('')}</div>`:''}
  ${s.feedback?`<h2>Il coach</h2><div class="list hero"><p style="font-size:15px">${md(s.feedback)}</p></div>`:FBID===s.id?`<h2>Il coach</h2><div class="list hero"><p>Il coach legge l’allenamento…</p><span class="typing" style="margin-top:8px"><i></i><i></i><i></i></span></div>`:hasAI()?`<button class="btn gray" data-act="askfb" data-id="${s.id}">${ic('chat')} Chiedi un commento al coach</button><p class="hint">Facoltativo: serve internet e non cambia il programma.</p>`:''}<button class="btn sec" data-act="share" data-id="${s.id}">Condividi l’allenamento</button><button class="btn del" data-act="delsess" data-id="${s.id}">Elimina allenamento</button>`}}
 const shImp=()=>{const X=IMP;return nb2('Importa backup','doimp','Importa')+`<div class="list hero"><p class="txt">${X.profile?'<b>'+esc(X.profile.nome||'Atleta')+'</b> · ':''}${(X.sessions||[]).length} allenamenti · ${(X.weights||[]).length} pesate${X.program?' · programma “'+esc(X.program.nome||'')+'”':''}</p></div><p class="hint">I dati attuali su questo telefono verranno sostituiti.</p>`};
@@ -634,7 +696,7 @@ const shImp=()=>{const X=IMP;return nb2('Importa backup','doimp','Importa')+`<di
 function goMonth(v){MO=v===0?0:MO+v;MODX=v===0?0:v>0?1:-1;const y=scrollY;render();scrollTo(0,y)}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,g=s=>(($(s)||{}).value??'').trim();
  const O={close:closeSh,weight:()=>openSh(shWeight),regen:()=>openSh(shRegen),sess:()=>openSh(shSess(id)),
-  wkinfo:()=>openSh(shWk),lastfb:()=>openSh(shFb),allhist:()=>openSh(shHist),nutinfo:()=>openSh(shNutInfo),addcal:()=>{CALONE='';CALX.clear();openSh(shCal)},ics:openIcs,icsshare:shareIcs,
+  wkinfo:()=>openSh(shWk),lastfb:()=>openSh(shFb),allhist:()=>openSh(shHist),addcal:()=>{CALONE='';CALX.clear();openSh(shCal)},ics:openIcs,icsshare:shareIcs,
   share:()=>shareCard(id),cardshare:cardShare,gostats:()=>{location.hash='#progressi'},cdayg:()=>{SEL=b.dataset.d;const d=new Date(SEL+'T00:00:00'),t=today();MO=(d.getFullYear()-t.getFullYear())*12+d.getMonth()-t.getMonth();OPEN.add('d'+SEL);render();setTimeout(()=>{const c=$('#cal');if(c)c.scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})},60)},
   badge:()=>{const B=BADGES.find(x=>x[0]===id),d=(S.badges||{})[id];toast(`${B[1]} ${B[2]}: ${B[3]}${d?' · '+fdt(d):' · da sbloccare'}`)},
   goprof:()=>{closeSh();location.hash='#profilo'},gocoach:()=>{closeSh();location.hash='#coach'},
@@ -648,12 +710,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   setok:()=>{unlockAudio();const[ei,si]=b.dataset.i.split('.').map(Number),st=S.active.esercizi[ei].sets[si];st.ok=!st.ok;if(st.ok){POP=ei+'.'+si;checkPR(ei,si)}else st.pr=false;save();const y=scrollY;render();scrollTo(0,y);if(st.ok)startTimer(S.active.esercizi[ei].rec)},
   addset:()=>{const ex=S.active.esercizi[+b.dataset.i],l=ex.sets[ex.sets.length-1]||{};ex.sets.push({reps:l.reps||'',kg:l.kg||'',ok:false});save();const y=scrollY;render();scrollTo(0,y)},
   tskip:()=>{unlockAudio();clearInterval(tm);tm=null;$('#timer').innerHTML='';if(S.active){S.active.tEnd=0;save()}},
-  /* segna come fatto, promemoria, alimentazione, notifiche */
+  /* segna come fatto, promemoria, segna tutti, notifiche */
   logdone:()=>{closeSh();openLog(b.dataset.d)},logsave:saveLog,
-  logok:()=>{const[ei,si]=b.dataset.i.split('.').map(Number),st=LOG.esercizi[ei].sets[si];st.ok=!st.ok;LOG.piano=LOG.esercizi.every(e=>e.sets.every(x=>x.ok));reLog()},
-  logskip:()=>{const d=b.dataset.d;S.ui.skip=(S.ui.skip||[]).concat(d).slice(-30);save();render();toast('Ok, segnato come saltato',()=>{S.ui.skip=S.ui.skip.filter(x=>x!==d);save();render()})},
-  day:()=>{const k=b.dataset.k,N=(S.program||{}).nutrizione||{},goal=k==='acqua'?Math.max(1,Math.round((num(N.acqua_l)||2.5)/GLASS)):protPlan(N).m,before=dayGet()[k]||0,v=dayAdd(k,+b.dataset.v,k==='acqua'?40:12);const y=scrollY;render();scrollTo(0,y);if(v===goal&&before<goal){toast(k==='acqua'?'💧 Obiettivo acqua raggiunto':'🍗 Proteine di oggi a posto');confetti(50)}},
+  logok:()=>{const[ei,si]=b.dataset.i.split('.').map(Number),st=LOG.esercizi[ei].sets[si];st.ok=!st.ok;LOG.edited=true;LOG.piano=LOG.esercizi.every(e=>e.sets.every(x=>x.ok));reLog()},
+  logskip:()=>{const d=b.dataset.d;const ps=pStart(),p0=ps?iso(ps):'';S.ui.skip=(S.ui.skip||[]).filter(x=>x>=p0&&x!==d).concat(d);/* niente limite: toglie solo i salti di prima dell'inizio del programma */save();render();toast('Ok, segnato come saltato',()=>{S.ui.skip=S.ui.skip.filter(x=>x!==d);save();render()})},
   askfb:()=>askFb(id),
+  markall:()=>{MARKALL=pastToMark();if(!MARKALL.length){toast('Niente da segnare');return}openSh(shMarkAll)},domarkall:doMarkAll,
+  saluteprova:()=>{closeSh();openSalute({tipo:'corsa',km:'5,2',min:'31'},true)},salutepaste:pasteSalute,
+  saluteupd:saluteUpdate,
   notifon:async()=>{try{const p=await Notification.requestPermission();render();if(p==='granted')notify('Forma','Notifiche attive: ti avviso a fine recupero.','forma-test');else toast('Notifiche non attivate')}catch(x){toast('Notifiche non disponibili qui')}},
   notiftest:async()=>{if(!await notify('Forma','Le notifiche funzionano 👍','forma-test'))toast('Non riesco a mostrare la notifica')},tadd:()=>{unlockAudio();const l=Math.max(0,Math.round((startTimer.end-Date.now())/1000));startTimer(l+30)},
   finish:()=>{S.active.note=g('#snote');save();openSh(shFinish)},abort:()=>{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Conferma';return}S.active=null;S.ui.inSession=false;clearInterval(tm);tm=null;$('#timer').innerHTML='';save();render()},
@@ -683,19 +747,22 @@ document.addEventListener('input',e=>{const t=e.target;
  else if(t.dataset.run){S.active.corsa[t.dataset.run]=t.value;const p=$('#c-p');if(p)p.textContent=pace(num(S.active.corsa.km),parseTime(S.active.corsa.t))||'—';save()}
  else if(t.id==='rpe')$('#rpev').textContent=t.value+'/10';else if(t.id==='snote'&&S.active){S.active.note=t.value;save()}else if(t.id==='msg'){t.style.height='auto';t.style.height=Math.min(120,t.scrollHeight)+'px'}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='mediaIn'&&t.files[0]){handleMedia(t.files[0]);t.value=''}else if(t.id==='ora'&&t.value){S.set.ora=t.value;save();openSh(shCal)}else if(t.id==='suono'){S.set.suono=t.checked;save();if(t.checked){unlockAudio();beep()}}
- else if(t.id==='lg-plan'&&LOG){LOG.piano=t.checked;LOG.esercizi.forEach(x=>x.sets.forEach(s=>s.ok=t.checked));if(!t.checked)OPEN.add('lgset');reLog();if(!t.checked)toast('Segna le serie che hai fatto')}
+ else if(t.id==='salutesw'){S.set.salute=t.checked;save()}
+ else if(t.id==='lg-plan'&&LOG){LOG.piano=t.checked;if(!t.checked)LOG.edited=true;LOG.esercizi.forEach(x=>x.sets.forEach(s=>s.ok=t.checked));if(!t.checked)OPEN.add('lgset');reLog();if(!t.checked)toast('Segna le serie che hai fatto')}
  else if(t.id==='impIn'&&t.files[0]){const f=t.files[0];t.value='';f.text().then(x=>{const X=JSON.parse(x);if(!X||!Array.isArray(X.sessions))throw 0;IMP=X;openSh(shImp)}).catch(()=>toast('File non valido'))}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSh();if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='msg'){e.preventDefault();($('[data-act=onbsend]')||$('[data-act=csend]')).click()}});
 /* scorri il calendario col dito per cambiare mese */
 let sx=null,sy=0;document.addEventListener('touchstart',e=>{const c=e.target.closest('.cgrid');sx=c?e.touches[0].clientX:null;sy=c?e.touches[0].clientY:0},{passive:true});
 document.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)goMonth(dx<0?1:-1)},{passive:true});
-addEventListener('hashchange',()=>{closeSh();if(location.hash!=='#oggi'&&location.hash!=='#coach')S.ui.inSession=false;KEYMSG='';scrollTo(0,0);render()});
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#segna')){S.ui.inSession=false;readSegnaHash();return}closeSh();if(location.hash!=='#oggi'&&location.hash!=='#coach')S.ui.inSession=false;KEYMSG='';scrollTo(0,0);render()});
 render();
+/* aperta con un link di Salute (#segna?...): apre il foglio precompilato */
+readSegnaHash();
 /* se l'app era stata chiusa durante un recupero, riprende il timer dall'orario di fine salvato */
 if(S.active&&S.active.tEnd>Date.now())startTimer(S.active.tSec||90,S.active.tEnd);
 /* app installata sulla Home: chiede al telefono di non cancellare i dati di Forma quando la memoria scarseggia */
 if(isHome()&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-/* quando riapri l'app il giorno dopo (senza chiuderla), la scheda Oggi si aggiorna: acqua azzerata, promemoria nuovi */
+/* quando riapri l'app il giorno dopo (senza chiuderla), la scheda Oggi si aggiorna: promemoria nuovi */
 let DAYK=iso(today());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&iso(today())!==DAYK){DAYK=iso(today());render()}});
 if(!IN_CLAUDE&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
