@@ -166,14 +166,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,te
 <script>
 {
 /* ============ stato ============ */
-const VER='2.6.0',DAYS=['lun','mar','mer','gio','ven','sab','dom'],DLONG=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'],DL=['L','M','M','G','V','S','D'],BYDAY=['MO','TU','WE','TH','FR','SA','SU'];
+const VER='2.7.0',DAYS=['lun','mar','mer','gio','ven','sab','dom'],DLONG=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'],DL=['L','M','M','G','V','S','D'],BYDAY=['MO','TU','WE','TH','FR','SA','SU'];
 const KEY='forma1',KK='forma_key',MODEL='claude-sonnet-5-5';let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 /* valori predefiniti delle impostazioni: UN SOLO posto, usato all'avvio, dopo la sincronizzazione con Claude e dopo l'import di un backup */
 const SET_DEF=()=>({ora:'18:00',avviso:30,per:7,suono:true,salute:false}),UI_DEF=()=>({ex:'',rng:4,met:'n',skip:[]});
-const DEF=()=>({v:2,ts:0,profile:null,onb:[],program:null,progStart:'',sessions:[],weights:[],coach:[],daily:{},pause:[],active:null,set:SET_DEF(),ui:UI_DEF()});
+const DEF=()=>({v:2,ts:0,profile:null,onb:[],program:null,progStart:'',sessions:[],weights:[],coach:[],daily:{},gaps:[],active:null,set:SET_DEF(),ui:UI_DEF()});
 /* sistema i dati letti (anche da backup vecchi): ogni campo che manca prende il valore predefinito, così niente si rompe */
 function fixS(){S.set=Object.assign(SET_DEF(),S.set||{});S.ui=Object.assign(UI_DEF(),S.ui||{});if(!Array.isArray(S.ui.skip))S.ui.skip=[];
- S.pause=Array.isArray(S.pause)?S.pause.filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)):[];
+ /* pause del programma: vedi "slittamento" più sotto. La 2.6.0 salvava settimane intere in S.pause: le converte */
+ const okD=k=>/^\d{4}-\d\d-\d\d$/.test(k)&&!isNaN(Date.parse(k));S.gaps=(Array.isArray(S.gaps)?S.gaps:[]).filter(x=>x&&okD(x.a)&&okD(x.b)&&x.a<=x.b&&Number.isInteger(x.n)).map(x=>({a:x.a,b:x.b,n:x.n}));
+ if(Array.isArray(S.pause))S.pause.filter(okD).forEach(k=>S.gaps.push({a:k,b:new Date(Date.parse(k)+7*864e5).toISOString().slice(0,10),n:7}));delete S.pause;
  if(S.program)S.program.durata_settimane=Math.min(52,Math.max(1,parseInt(S.program.durata_settimane,10)||4));/* sempre un numero, anche da un backup manomesso */
  if(!S.daily||typeof S.daily!=='object'||Array.isArray(S.daily))S.daily={};['sessions','weights','coach','onb'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});
  S.sessions=S.sessions.filter(s=>s&&s.d);S.sessions.forEach(s=>{if(!Array.isArray(s.esercizi))s.esercizi=[];s.esercizi.forEach(e=>{if(!Array.isArray(e.sets))e.sets=[]})});
@@ -200,12 +202,18 @@ const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#+\s*(.+)$/gm
 const secTxt=s=>s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s+' s';
 const parseTime=s=>{s=String(s||'').trim();if(!s)return null;if(s.includes(':')){const p=s.split(':').map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1]}const m=num(s);return m==null?null:Math.round(m*60)};
 const pace=(km,sec)=>km&&sec?(()=>{const p=sec/km;return Math.floor(p/60)+':'+String(Math.round(p%60)).padStart(2,'0')+'/km'})():'';
-/* numero della settimana: prima i giorni arrotondati (così l'ora legale, che fa un giorno di 23 o 25 ore, non sposta il conto), poi /7 */
-/* settimane saltate: S.pause contiene i lunedì (es. '2026-12-14') delle settimane tolte dal conto con "Fai slittare" */
-const isPaused=d=>S.pause.includes(iso(monday(d)));
-/* le settimane saltate PRIMA di questa non contano: se ne salti una, resti alla stessa settimana del programma */
-const weekNo=()=>{if(!S.progStart)return 1;const n=Math.floor(Math.round((today()-new Date(S.progStart+'T00:00:00'))/864e5)/7)+1,a=iso(pStart()),b=iso(monday(today()));
- return Math.max(1,n-S.pause.filter(k=>k>=a&&k<b).length)};
+/* ============ slittamento del programma ============
+   S.gaps è l'elenco delle pause: {a:primo giorno saltato, b:giorno in cui riparti, n:di quanti giorni slitta il programma da b in poi}.
+   Esempio: ti fermi il 18, riparti il 26 dall'allenamento del 21 -> {a:'2026-12-21',b:'2026-12-26',n:5}: dal 26 ogni giorno usa il programma di 5 giorni prima.
+   Le date qui sono testi 'AAAA-MM-GG': si confrontano con < e > e non risentono dell'ora legale. G = elenco di pause da usare (di norma S.gaps). */
+const toD=k=>new Date(k+'T00:00:00'),addD=(k,n)=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)},diffD=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
+const gapAt=(k,G=S.gaps)=>G.find(x=>x.a<=k&&k<x.b)||null,shiftAt=(k,G=S.gaps)=>G.reduce((s,x)=>x.b<=k?s+x.n:s,0);
+/* giorno del programma (0=lun … 6=dom) che tocca nella data k */
+const progDay=(k,G=S.gaps)=>(((dow(toD(k))-shiftAt(k,G))%7)+7)%7;
+const planWith=(k,G=S.gaps)=>{if(!S.program)return null;const ps=pStart();if((ps&&k<iso(ps))||gapAt(k,G))return null;return dayPlan(progDay(k,G))};
+/* numero della settimana del programma, tolti i giorni di slittamento; durante una pausa resta fermo a dov'era */
+const weekAt=(k,G=S.gaps)=>{const ps=pStart();if(!ps)return 1;const g=gapAt(k,G),x=g?g.a:k;return Math.max(1,Math.floor((diffD(iso(ps),x)-shiftAt(x,G))/7)+1)};
+const weekNo=()=>weekAt(iso(today()));
 const dayPlan=i=>S.program&&S.program.giorni?S.program.giorni.find(g=>(g.giorno||'').slice(0,3).toLowerCase()===DAYS[i])||S.program.giorni[i]:null;
 const doneOn=d=>S.sessions.find(s=>s.d===d);
 /* sessioni "vere" per record e "ultima volta": escluse quelle segnate dopo con i valori del programma (stima) */
@@ -215,10 +223,10 @@ const planKm=()=>trainDays().reduce((a,g)=>a+(num(g.corsa&&g.corsa.distanza_km)|
 const sesKm=s=>num(s.corsa&&s.corsa.km)||0,sesSets=s=>(s.esercizi||[]).reduce((a,e)=>a+e.sets.filter(x=>x.ok).length,0);
 const inWeek=(s,w)=>{const a=monday(today(),w),b=new Date(a);b.setDate(a.getDate()+7);const d=new Date(s.d+'T00:00:00');return d>=a&&d<b};
 const pStart=()=>S.progStart?monday(new Date(S.progStart+'T00:00:00')):null;
-const planFor=d=>{if(!S.program)return null;const ps=pStart();if(ps&&d<ps)return null;if(isPaused(d))return null;return dayPlan(dow(d))};
+const planFor=d=>planWith(iso(d));
 const isTrain=g=>g&&g.tipo!=='riposo';
 const nextWorkout=()=>{const t=today();for(let i=1;i<15;i++){const d=new Date(t);d.setDate(t.getDate()+i);const g=planFor(d);if(isTrain(g)&&!doneOn(iso(d)))return{d,g}}return null};
-const sesMin=s=>s.min||((dayPlan(dow(new Date(s.d+'T00:00:00')))||{}).durata_min)||0;
+const sesMin=s=>s.min||((planWith(s.d)||dayPlan(dow(toD(s.d)))||{}).durata_min)||0;
 const fdl=d=>d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
 const relDay=d=>{const n=Math.round((d-today())/864e5);return n===0?'Oggi':n===1?'Domani':n===-1?'Ieri':DLONG[dow(d)]+' '+d.getDate()};
 const profTxt=()=>JSON.stringify(S.profile||{});
@@ -248,7 +256,7 @@ const ONB=COACH+'\n\nStai facendo il colloquio iniziale con un nuovo atleta per 
 const PROG_SCHEMA='{"nome":"string","durata_settimane":4,"note":"string","progressione":"string","giorni":[{"giorno":"lun","titolo":"string","tipo":"forza|corsa|misto|mobilita|riposo","durata_min":60,"riscaldamento":"string","esercizi":[{"nome":"string","serie":4,"reps":"5","carico":"+10 kg","recupero_s":120,"note":"string"}],"corsa":{"tipo":"facile|ripetute|tempo|lungo","distanza_km":6,"durata_min":35,"passo":"5:45/km","descrizione":"string"},"defaticamento":"string"}]}';
 async function genProgram(extra){busy=true;render();
  const prompt=COACH+`\n\nCrea il programma di allenamento settimanale (mesociclo di 4 settimane con progressione) per questo atleta. Solo allenamento: niente parte alimentare.\nPROFILO: ${profTxt()}\nPESO ATTUALE: ${S.weights.length?S.weights[S.weights.length-1].kg+' kg':(S.profile&&S.profile.peso_kg)||'?'}\nSTORICO RECENTE:\n${histTxt(12)}\n${extra?'RICHIESTE DELL’ATLETA: '+extra:''}\n\nRegole: 7 giorni da lun a dom, quelli senza allenamento con tipo "riposo" ed esercizi vuoti; rispetta giorni disponibili, giorni preferiti e durata; integra forza/calisthenics e corsa senza mettere due sedute intense a meno di 24 ore; includi riscaldamento; carichi e ripetizioni realistici rispetto ai livelli dichiarati; reps come stringhe ("5", "8-10", "30 s", "max"); carico come stringa ("corpo libero", "+10 kg", "60 kg"); recupero in secondi; "corsa" solo nei giorni con corsa. Testi brevi: note e progressione massimo 2 frasi, note degli esercizi massimo 6 parole. Struttura JSON: ${PROG_SCHEMA}`;
- try{const P=await askJSON(prompt,{modelTier:'complex',max:8000});if(!P||!Array.isArray(P.giorni))throw{code:'bad'};if(S.program&&S.program.nutrizione&&!P.nutrizione)P.nutrizione=S.program.nutrizione;/* i dati vecchi restano salvati, anche se non si mostrano più */S.program=P;S.progStart=iso(monday(today()));S.progCreated=iso(today());S.pause=[];/* programma nuovo: il conto riparte da zero */busy=false;save();render();toast('Programma pronto')}catch(e){aiErr(e)}}/* ============ grafici ============ */
+ try{const P=await askJSON(prompt,{modelTier:'complex',max:8000});if(!P||!Array.isArray(P.giorni))throw{code:'bad'};if(S.program&&S.program.nutrizione&&!P.nutrizione)P.nutrizione=S.program.nutrizione;/* i dati vecchi restano salvati, anche se non si mostrano più */S.program=P;S.progStart=iso(monday(today()));S.progCreated=iso(today());S.gaps=[];/* programma nuovo: il conto riparte da zero */busy=false;save();render();toast('Programma pronto')}catch(e){aiErr(e)}}/* ============ grafici ============ */
 const CH={};
 function chart(id,cfg){const el=document.getElementById(id);if(!el)return;cfg.hover=null;CH[id]=cfg;drawC(id);if(el._b)return;el._b=1;
  const mv=e=>{const c=CH[id];if(!c||!c.n)return;const r=el.getBoundingClientRect(),f=(e.clientX-r.left)/r.width;let i=c.bar?Math.floor(f*c.n):Math.round(f*(c.n-1));i=Math.max(0,Math.min(c.n-1,i));if(i!==c.hover){c.hover=i;requestAnimationFrame(()=>drawC(id))}};
@@ -298,13 +306,13 @@ const isOpen=k=>OPEN.has(k)?' open':'';
 const canToday=()=>!S.active&&!doneOn(iso(today()));
 function todayCard(){const t=today(),di=iso(t),g=planFor(t),s=doneOn(di);
  if(s)return`<button class="card wc c-${s.tipo||'forza'}" data-act="sess" data-id="${s.id}" style="width:100%;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="hd"><span class="tag">${esc(s.tipo||'forza')}</span><span class="ok">✓ Fatto</span></span><h3 class="big">${esc(s.titolo)}</h3><span class="mini"><span><b>${sesSets(s)||it(sesKm(s))}</b><small>${sesSets(s)?'serie':'km'}</small></span><span><b>${s.min??'—'}′</b><small>durata</small></span><span><b>${s.rpe||'—'}/10</b><small>fatica</small></span></span></button>`;
- if(isPaused(t))return`<section class="card wc c-riposo"><span class="hd"><span class="tag">pausa</span></span><h3 class="big">Settimana saltata</h3><p class="sub" style="margin:0">Il programma riparte lunedì da dove eri.</p><button class="lnk" data-act="unshift" data-d="${iso(monday(t))}" style="font-size:15px">Riparto prima: riattiva questa settimana</button></section>`;
+ if(gapAt(di))return`<section class="card wc c-riposo"><span class="hd"><span class="tag">pausa</span></span><h3 class="big">Programma in pausa</h3><p class="sub" style="margin:0">Quando vuoi ripartire, scegli da dove.</p><button class="btn" data-act="shift">Riparti</button></section>`;
  if(!isTrain(g))return`<section class="card wc c-riposo"><span class="hd"><span class="tag">riposo</span></span><h3 class="big">Recupero</h3><p class="sub" style="margin:0">Camminata, mobilità leggera, sonno.${nextWorkout()?'':''}</p></section>`;
  return`<section class="card wc acc c-${g.tipo}${isOpen('today')}" data-k="today"><button class="acch" data-act="acc"><span class="t"><span class="hd"><span class="tag">${esc(g.tipo)}</span></span><h3 class="big">${esc(g.titolo)}</h3>${miniStats(g)}</span><span class="more" aria-hidden="true"></span></button><div class="accb"><div>${exList(g)}</div></div>
- ${S.active?'':`<div class="two" style="margin-top:12px"><button class="btn" data-act="start" data-i="${dow(t)}">${ic('play',1)} Inizia</button><button class="btn gray" data-act="logdone" data-d="${di}" style="font-size:16px;padding:0 8px">✓ Segna fatto</button></div><p class="hint" style="margin:6px 2px 0">Ti sei già allenato senza aprire Forma? Segnalo con un tocco.</p>`}</section>`}
+ ${S.active?'':`<div class="two" style="margin-top:12px"><button class="btn" data-act="start" data-i="${progDay(di)}">${ic('play',1)} Inizia</button><button class="btn gray" data-act="logdone" data-d="${di}" style="font-size:16px;padding:0 8px">✓ Segna fatto</button></div><p class="hint" style="margin:6px 2px 0">Ti sei già allenato senza aprire Forma? Segnalo con un tocco.</p>`}</section>`}
 function nextCard(){const n=nextWorkout();if(!n)return'';const{d,g}=n,ex=g.esercizi||[];
  return`<section class="list" style="margin-top:10px"><div class="acc c-${g.tipo}${isOpen('next')}" data-k="next"><button class="acch" data-act="acc"><span class="bar4"></span><span class="t"><small style="font-weight:600;color:var(--c)">Prossimo · ${relDay(d)}</small><b style="font-weight:600">${esc(g.titolo)}</b><small>${esc(g.durata_min||'')}′${ex.length?' · '+ex.length+(ex.length===1?' esercizio':' esercizi'):''}${g.corsa?' · '+it(num(g.corsa.distanza_km)||0)+' km':''}</small></span><span class="more" aria-hidden="true"></span></button>
- <div class="accb"><div>${exList(g)}<div class="two" style="margin-top:12px">${canToday()?`<button class="btn gray" data-act="start" data-i="${dow(d)}">Fallo oggi</button>`:''}<button class="btn sec" data-act="calone" data-d="${iso(d)}" style="background:var(--fill);${canToday()?'':'grid-column:1/-1'}">${ic('cal')} Calendario</button></div></div></div></div></section>`}
+ <div class="accb"><div>${exList(g)}<div class="two" style="margin-top:12px">${canToday()?`<button class="btn gray" data-act="start" data-i="${progDay(iso(d))}">Fallo oggi</button>`:''}<button class="btn sec" data-act="calone" data-d="${iso(d)}" style="background:var(--fill);${canToday()?'':'grid-column:1/-1'}">${ic('cal')} Calendario</button></div></div></div></div></section>`}
 function monthCal(){const t=today(),m=new Date(t.getFullYear(),t.getMonth()+MO,1),first=dow(m),dim=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();let cells='';
  for(let i=0;i<first;i++)cells+='<span></span>';
  for(let d=1;d<=dim;d++){const dt=new Date(m.getFullYear(),m.getMonth(),d),di=iso(dt),s=doneOn(di),g=planFor(dt),past=dt<t,type=s?(s.tipo||'forza'):isTrain(g)?g.tipo:'riposo',st=s?'done':isTrain(g)?(past?'miss':'plan'):'';
@@ -315,8 +323,8 @@ function monthCal(){const t=today(),m=new Date(t.getFullYear(),t.getMonth()+MO,1
  <div class="legend"><span class="c-forza"><i></i>fatto</span><span class="c-forza"><i class="o"></i>in programma</span><span class="c-forza"><i style="background:var(--acc)"></i>forza</span><span class="c-corsa"><i style="background:var(--blue)"></i>corsa</span><span class="c-misto"><i style="background:var(--purple)"></i>misto</span></div> ${SEL?dayPanel(SEL):''}</section>`}
 function dayPanel(di){const d=new Date(di+'T00:00:00'),s=doneOn(di),g=planFor(d),t=today();let body;
  if(s)body=`<button class="row" data-act="sess" data-id="${s.id}" style="padding:0;min-height:0"><span class="ev c-${s.tipo||'forza'}" style="flex:1"><span class="bar4"></span><span class="t"><b>${esc(s.titolo)}</b><small>${s.dopo?'segnato dopo':s.start||''} ·${sesSets(s)?sesSets(s)+' serie':''}${sesKm(s)?' '+it(sesKm(s))+' km':''}${s.rpe?' · fatica '+s.rpe+'/10':''}</small></span><span class="ok">✓</span></span></button>`;
- else if(isTrain(g))body=`<div class="acc c-${g.tipo}${isOpen('d'+di)}" data-k="d${di}"><button class="acch ev" data-act="acc"><span class="bar4"></span><span class="t"><b>${esc(g.titolo)}</b><small>${d<t?'Non segnato':esc(S.set.ora)} ·${esc(g.durata_min||'')}′${(g.esercizi||[]).length?' · '+g.esercizi.length+(g.esercizi.length===1?' esercizio':' esercizi'):''}${g.corsa?' · '+it(num(g.corsa.distanza_km)||0)+' km':''}</small></span><span class="more" aria-hidden="true"></span></button><div class="accb"><div>${exList(g)}${d>=t?`<div class="two" style="margin-top:12px">${canToday()?`<button class="btn gray" data-act="start" data-i="${dow(d)}">${di===iso(t)?'Inizia':'Fallo oggi'}</button>`:''}<button class="btn sec" data-act="calone" data-d="${di}" style="${canToday()?'':'grid-column:1/-1'}">${ic('cal')} Calendario</button></div>`:''}</div></div></div>${d<t?`<button class="btn gray" data-act="logdone" data-d="${di}" style="min-height:44px;margin-top:10px">✓ Segna come fatto</button>`:''}`;
- else body=`<p class="mut" style="font-size:15px">${S.program&&d<pStart()?'Prima del programma':isPaused(d)?'Settimana saltata: il programma è slittato in avanti':'Riposo'}</p>`;
+ else if(isTrain(g))body=`<div class="acc c-${g.tipo}${isOpen('d'+di)}" data-k="d${di}"><button class="acch ev" data-act="acc"><span class="bar4"></span><span class="t"><b>${esc(g.titolo)}</b><small>${d<t?'Non segnato':esc(S.set.ora)} ·${esc(g.durata_min||'')}′${(g.esercizi||[]).length?' · '+g.esercizi.length+(g.esercizi.length===1?' esercizio':' esercizi'):''}${g.corsa?' · '+it(num(g.corsa.distanza_km)||0)+' km':''}</small></span><span class="more" aria-hidden="true"></span></button><div class="accb"><div>${exList(g)}${d>=t?`<div class="two" style="margin-top:12px">${canToday()?`<button class="btn gray" data-act="start" data-i="${progDay(iso(d))}">${di===iso(t)?'Inizia':'Fallo oggi'}</button>`:''}<button class="btn sec" data-act="calone" data-d="${di}" style="${canToday()?'':'grid-column:1/-1'}">${ic('cal')} Calendario</button></div>`:''}</div></div></div>${d<t?`<button class="btn gray" data-act="logdone" data-d="${di}" style="min-height:44px;margin-top:10px">✓ Segna come fatto</button>`:''}`;
+ else body=`<p class="mut" style="font-size:15px">${S.program&&d<pStart()?'Prima del programma':gapAt(di)?'Saltato: il programma è slittato in avanti':'Riposo'}</p>`;
  return`<div class="dpan"><small>${fdl(d)}</small>${body}</div>`}
 /* ============ segna tutti i passati ============
    Tutti i giorni passati in programma e non segnati, dall'inizio del programma a ieri.
@@ -335,39 +343,47 @@ function doMarkAll(){const A=pastToMark();closeSh();MARKALL=null;if(!A.length)re
  A.forEach(x=>{const s=planSession(x.di,x.g);ids.push(s.id);addSession(s)});
  checkBadges(true);save();render();/* medaglie e settimane di fila ricalcolate una volta sola, alla fine */
  toast(`✓ ${ids.length} ${ids.length===1?'allenamento segnato':'allenamenti segnati'}`,()=>{S.sessions=S.sessions.filter(s=>!ids.includes(s.id));S.badges=oldB;save();render()})}
-/* ============ fai slittare il programma ============
-   Il programma è uguale ogni settimana, quindi "slittare" vuol dire: le settimane passate senza nemmeno un allenamento
-   escono dal conto (S.pause) e si riparte dalla settimana in cui eri. Gli altri giorni non segnati diventano "saltati". */
-const wkEnd=k=>{const b=new Date(k+'T00:00:00');b.setDate(b.getDate()+7);return b};/* lunedì dopo */
-const wkLab=k=>{const b=wkEnd(k);b.setDate(b.getDate()-1);return fds(new Date(k+'T00:00:00'))+' – '+fds(b)};
-/* c'è almeno un allenamento (fatto o ancora aperto) nella settimana che comincia il lunedì k? */
-const wkUsed=k=>{const b=iso(wkEnd(k));return S.sessions.some(s=>s.d>=k&&s.d<b)||!!(S.active&&S.active.d>=k&&S.active.d<b)};
-/* settimane passate, intere, senza allenamenti e non ancora tolte dal conto */
-function emptyWeeks(){const ps=pStart();if(!S.program||!ps)return[];const m0=monday(today()),out=[];
- for(const m=new Date(ps);m<m0;m.setDate(m.getDate()+7)){const k=iso(m);if(!isPaused(m)&&!wkUsed(k))out.push(k)}return out}
-function shShift(){const D=S.program.durata_settimane||4,E=emptyWeeks(),cur=iso(monday(today())),wn=weekNo(),nw=wn-E.length,loose=pastToMark().filter(x=>!E.includes(iso(monday(x.d)))),canCur=!isPaused(today())&&!wkUsed(cur),nxt=wkEnd(cur),P=[...S.pause].sort().reverse();
- const txt=[E.length?`<b>${E.length===1?'1 settimana':E.length+' settimane'}</b> senza allenamenti (${E.slice(-4).map(wkLab).join(', ')}${E.length>4?' e altre':''}). ${E.length===1?'La tolgo':'Le tolgo'} dal conto${nw>D?'; il ciclo di '+D+' settimane era comunque già finito':`: riparti dalla <b>settimana ${nw} di ${D}</b>${wn>D?'':', non dalla '+wn}`}.`:'',
-  loose.length?`${loose.length===1?'<b>1 allenamento</b> non segnato diventa saltato':'<b>'+loose.length+' allenamenti</b> non segnati diventano saltati'}: non te ${loose.length===1?'lo':'li'} chiedo più.`:''].filter(Boolean);
- const any=txt.length>0;
- return nbF('Fai slittare')+`<div class="list hero"><p class="txt">${any?txt.join('<br><br>'):'Non hai niente in arretrato'+(wn>D?': il ciclo di '+D+' settimane è finito.':': sei alla settimana '+wn+' di '+D+'.')}</p></div>
- ${any?`<button class="btn" data-act="doshift" data-v="0">Riparto questa settimana</button>`:''}
- ${canCur?`<button class="btn gray" data-act="doshift" data-v="1">${any?'Riparto da lunedì '+fds(nxt):'Salto questa settimana, riparto lunedì '+fds(nxt)}</button>`:''}
- <p class="hint">Gli allenamenti già fatti non cambiano. Se invece ti sei allenato, chiudi e usa “Segna”.${canCur?' Se salti questa settimana e l’avevi messa nel Calendario di iPhone, togli da lì gli avvisi.':''}</p>
- ${P.length?`<h2>Settimane saltate</h2><div class="list">${P.map(k=>`<div class="row"><span class="t">${wkLab(k)}</span><button class="lnk" data-act="unshift" data-d="${k}">Rimetti</button></div>`).join('')}</div>`:''}`}
-function doShift(curToo){const oldP=[...S.pause],oldS=[...S.ui.skip];S.pause=S.pause.concat(emptyWeeks());
- S.ui.skip=S.ui.skip.concat(pastToMark().map(x=>x.di));/* pastToMark ora non vede più le settimane tolte dal conto */
- if(curToo)S.pause.push(iso(monday(today())));/* per ultima: così i giorni già passati di questa settimana restano "saltati" anche se poi la riattivi */
- S.pause=[...new Set(S.pause)];
- closeSh();save();render();const D=S.program.durata_settimane||4,n=weekNo();
- toast(n>D?'Fatto: niente più arretrati. Il ciclo è finito, puoi rinnovarlo':curToo?'Slittato: riparti lunedì':`Slittato: sei alla settimana ${n} di ${D}`,()=>{S.pause=oldP;S.ui.skip=oldS;save();render()})}
+/* ============ allenamenti saltati: riprendi o dimentica ============
+   lost() guarda dove ti sei fermato: l'ultimo allenamento fatto in un giorno del programma, e quelli in programma dopo.
+   Una pausa è "confermata" quando dopo ti sei allenato (le corse arrivate da Salute nei giorni di riposo non bastano).
+   La prima pausa non confermata, e ciò che è stato aggiunto dopo, non conta (G = quelle prima): così finché non ti alleni puoi cambiare idea. */
+const lastTrain=k=>S.sessions.reduce((m,s)=>s.d<k&&s.d>m&&isTrain(planWith(s.d))?s.d:m,'');
+function lost(){const t0=iso(today()),start=doneOn(t0)?addD(t0,1):t0,last=lastTrain(start),L=[],
+ i=S.gaps.findIndex(x=>x.a<x.b&&x.a>last&&!S.sessions.some(s=>s.d>=x.b&&s.d<start&&s.fonte!=='salute')),G=i<0?S.gaps:S.gaps.slice(0,i);
+ const ps=pStart();if(!S.program||!ps)return{start,last,G,L};
+ let k=last?addD(last,1):iso(ps);if(S.progCreated&&S.progCreated>k)k=S.progCreated;
+ for(;k<start;k=addD(k,1)){const g=planWith(k,G);if(isTrain(g)&&!doneOn(k))L.push({k,g})}
+ return{start,last,G,L}}
+/* pause se riparti nel giorno start dall'allenamento che era in programma il giorno p */
+const gapsFrom=(o,p)=>o.G.concat({a:p,b:o.start,n:diffD(p,o.start)});
+/* primo allenamento dal giorno k in poi, con le pause G */
+const firstFrom=(k,G)=>{for(let i=0;i<14;i++,k=addD(k,1)){const g=planWith(k,G);if(isTrain(g)&&!doneOn(k))return{k,g}}return null};
+const wkTxt=(k,G)=>{const D=S.program.durata_settimane||4,n=weekAt(k,G);return n>D?'ciclo di '+D+' settimane finito, puoi rinnovarlo':'settimana '+n+' di '+D};
+let LOSTP='';/* allenamento scelto per ripartire ('' = il primo saltato) */
+function shLost(){const o=lost(),{start,last,G,L}=o,when=start===iso(today())?'Oggi':'Domani',lab=k=>k===start?when:relDay(toD(k)),r=((shiftAt(start,G)%7)+7)%7;
+ const p=L.find(x=>x.k===LOSTP)||L[0],GA=p&&gapsFrom(o,p.k),n=p&&diffD(p.k,start),f=firstFrom(start,G),pend=pastToMark().length,old=last?pastToMark().filter(x=>x.di<last).length:0,forget=L.length||pend||gapAt(start);
+ return nbF('Allenamenti saltati')+`<div class="list hero"><p class="txt">${last?`Ultimo allenamento in programma che hai fatto: <b>${fdt(last)}</b>.`:'Non hai ancora fatto allenamenti nei giorni in programma.'} ${L.length?`${last?'Da allora ne':'Ne'} hai saltat${L.length===1?'o <b>1</b>':'i <b>'+L.length+'</b>'}.`:pend?'Dopo non ne hai saltati, ma ne restano di più vecchi non segnati.':'Non hai niente in arretrato.'}${old&&L.length?`<br><br>Ne hai anche ${old===1?'<b>1</b> più vecchio non segnato: diventa saltato':'<b>'+old+'</b> più vecchi non segnati: diventano saltati'}, qualunque cosa scegli.`:''}</p></div>
+ ${p?`<h2>Riprendi</h2><div class="list hero"><p class="txt">${when}: <b>${esc(p.g.titolo)}</b>, che era in programma ${fdt(p.k)}. Tutto il resto slitta di ${n===1?'1 giorno':n+' giorni'} (${wkTxt(start,GA)}).</p>
+ ${L.length>1?`<p class="hint" style="margin:10px 0 0">Vuoi ripartire da un altro?</p><div class="chips" style="margin-top:6px">${L.map(x=>`<button data-act="lostp" data-d="${x.k}" aria-pressed="${x===p}">${fdt(x.k)} · ${esc(x.g.titolo)}</button>`).join('')}</div>`:''}</div>
+ <button class="btn" data-act="lostgo">Riprendi da dove hai lasciato</button>`:''}
+ ${forget?`<h2>Dimentica</h2><div class="list hero"><p class="txt">${f?(f.k===start?`${when}: <b>${esc(f.g.titolo)}</b>`:`${when} riposo, poi <b>${esc(f.g.titolo)}</b> ${esc(lab(f.k).toLowerCase())}`)+`, come da calendario (${wkTxt(start,G)}).`:'Si va avanti come da calendario.'} Quelli saltati restano saltati.</p></div>
+ <button class="btn gray" data-act="lostno">${f&&f.k===start?`Dimentica e inizia dall’allenamento di ${when.toLowerCase()}`:`Dimentica e segui il calendario`}</button>`:''}
+ ${r?`<h2>Giorni della settimana</h2><div class="list hero"><p class="txt">Il programma è slittato: l’allenamento del lunedì ora cade di ${DLONG[r].toLowerCase()}. Puoi rimettere ogni allenamento nel suo giorno: ${when.toLowerCase()} salti avanti nel programma di ${r===1?'1 giorno':r+' giorni'}${L.length?', e quelli saltati restano saltati':''}.</p></div><button class="btn gray" data-act="lostfix">Rimetti i giorni originali</button>`:''}
+ <p class="hint">Gli allenamenti fatti non cambiano.${L.length||pend?' Se in quei giorni ti sei allenato, chiudi e segnali prima come fatti.':''}${L.length||r?' Gli avvisi già messi nel Calendario di iPhone non si spostano da soli: cancellali e aggiungili di nuovo.':''}</p>`}
+/* applica le nuove pause; gli arretrati rimasti diventano "saltati" e non vengono più chiesti */
+function setGaps(G,msg){const oldG=S.gaps,oldS=[...S.ui.skip];S.gaps=G;S.ui.skip=S.ui.skip.concat(pastToMark().map(x=>x.di));LOSTP='';SEL='';closeSh();save();render();
+ toast(msg,()=>{S.gaps=oldG;S.ui.skip=oldS;save();render()})}
+function lostGo(){const o=lost(),p=o.L.find(x=>x.k===LOSTP)||o.L[0];if(p)setGaps(gapsFrom(o,p.k),(o.start===iso(today())?'Oggi: ':'Domani: ')+p.g.titolo)}
+function lostNo(){setGaps(lost().G,'Arretrati dimenticati')}
+function lostFix(){const o=lost(),k=o.start,r=((shiftAt(k,o.G)%7)+7)%7;if(r)setGaps(o.G.concat({a:k,b:k,n:-r}),'Giorni originali rimessi')}
 /* promemoria: allenamenti degli ultimi 7 giorni in programma, non segnati e non scartati con "No, saltato"
    salta: i giorni prima della creazione del programma (progCreated; nei dati vecchi manca e allora non filtra) e il giorno di un allenamento ancora aperto */
 const openOn=di=>!!(S.active&&S.active.d===di);
 const unmarked=A=>{const lim=new Date(today());lim.setDate(lim.getDate()-7);return A.filter(x=>x.d>=lim).reverse()};
 /* pastToMark() calcolato UNA volta per disegno: serve sia al promemoria sia al pulsante "Segna tutti" */
-function remindCard(){const A=pastToMark(),U=unmarked(A),all=A.length;if(!all)return'';const allBtn=`<button class="lnk" data-act="markall" style="font-size:14px;min-height:30px;text-align:left">Segna tutti i passati come fatti (${all})</button>`,shBtn=`<button class="lnk" data-act="shift" style="font-size:14px;min-height:30px;text-align:left;display:block">Ho saltato: fai slittare in avanti</button>`;
- if(!U.length)return`<div class="banner"><p><b>${all} ${all===1?'allenamento passato':'allenamenti passati'} da segnare</b>${allBtn}${shBtn}</p></div>`;const u=U[0],rd=relDay(u.d);
- return`<div class="banner"><p><b>Ti sei allenato ${rd==='Ieri'?'ieri':esc(rd.toLowerCase())}?</b><small>${esc(u.g.titolo)}${U.length>1?` · +${U.length-1} da segnare`:''}</small>${all>1?allBtn:''}${all>1||emptyWeeks().length?shBtn:''}</p><button class="btn" data-act="logdone" data-d="${u.di}">✓ Segna</button><button class="ib" data-act="logskip" data-d="${u.di}" aria-label="No, l’ho saltato">✕</button></div>`}
+function remindCard(){const A=pastToMark(),U=unmarked(A),all=A.length;if(!all)return'';const allBtn=`<button class="lnk" data-act="markall" style="font-size:14px;min-height:30px;text-align:left">Segna tutti i passati come fatti (${all})</button>`,shBtn=`<button class="btn gray" data-act="shift" style="margin:0 0 12px;min-height:44px">Allenamenti saltati</button>`;
+ if(!U.length)return`<div class="banner"><p><b>${all} ${all===1?'allenamento passato':'allenamenti passati'} da segnare</b>${allBtn}</p></div>${shBtn}`;const u=U[0],rd=relDay(u.d);
+ return`<div class="banner"><p><b>Ti sei allenato ${rd==='Ieri'?'ieri':esc(rd.toLowerCase())}?</b><small>${esc(u.g.titolo)}${U.length>1?` · +${U.length-1} da segnare`:''}</small>${all>1?allBtn:''}</p><button class="btn" data-act="logdone" data-d="${u.di}">✓ Segna</button><button class="ib" data-act="logskip" data-d="${u.di}" aria-label="No, l’ho saltato">✕</button></div>${shBtn}`}
 function vOggi(){if(!S.profile)return S.onb.length?vOnb():vWelcome();const t=today();if(!S.program)return`<h1><small>${fdl(t)}</small>Ciao ${esc(S.profile.nome||'')}</h1><div class="card empty">${logo}<p>${busy?'Preparo scheda e corsa…':'Profilo pronto. Ora il programma.'}</p>${busy?'<span class="typing"><i></i><i></i><i></i></span>':'<button class="btn" data-act="gen">Crea il programma</button>'}</div>`;
  const last=[...S.sessions].reverse().find(s=>s.feedback),over=weekNo()>(S.program.durata_settimane||4);
  const st=streakW(),nx=nextWorkout(),nm=String(S.profile.nome||'').trim().split(' ')[0];
@@ -402,11 +418,11 @@ function vProfilo(){if(!S.profile)return`<h1>Profilo</h1>${aiBlock()}${dataBlock
  return`<h1>Profilo</h1><section class="card prof"><svg class="av" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="var(--acc)" stroke-width="5" stroke-dasharray="150 200" stroke-linecap="round" transform="rotate(-90 32 32)"/><circle cx="32" cy="32" r="22" fill="var(--fill)"/><text x="32" y="39" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)">${esc(ini)}</text></svg>
  <div><b>${esc(P.nome||'Atleta')}</b><span class="mut">${[num(P.eta)&&num(P.eta)+' anni',num(P.altezza_cm)&&num(P.altezza_cm)+' cm',num(w)&&it(num(w))+' kg'].filter(Boolean).join(' · ')}</span></div></section>
  ${goals.length?`<h2>Obiettivi</h2><section class="card" style="padding:4px 16px">${goals.map(([k,v])=>`<div class="goal"><i>${k}</i><span>${esc(pv(v))}</span></div>`).join('')}</section>`:''}
- ${PR?`<h2>Programma</h2><section class="list"><div class="hero" style="padding-bottom:12px"><h3>${esc(PR.nome||'Il tuo programma')}</h3><div class="wk">${Array.from({length:PR.durata_settimane||4},(_,k)=>`<i class="${k<wn?'on':''}"></i>`).join('')}</div><small class="mut">${weekNo()>(PR.durata_settimane||4)?'Ciclo completato: rinnovalo con il coach':'Settimana '+weekNo()+' di '+(PR.durata_settimane||4)}${S.pause.length?' · '+S.pause.length+(S.pause.length===1?' saltata':' saltate'):''}</small>
+ ${PR?`<h2>Programma</h2><section class="list"><div class="hero" style="padding-bottom:12px"><h3>${esc(PR.nome||'Il tuo programma')}</h3><div class="wk">${Array.from({length:PR.durata_settimane||4},(_,k)=>`<i class="${k<wn?'on':''}"></i>`).join('')}</div><small class="mut">${weekNo()>(PR.durata_settimane||4)?'Ciclo completato: rinnovalo con il coach':'Settimana '+weekNo()+' di '+(PR.durata_settimane||4)}${shiftAt(iso(today()))>0?' · slittato di '+shiftAt(iso(today()))+(shiftAt(iso(today()))===1?' giorno':' giorni'):''}</small>
   <div class="mini" style="margin-top:12px"><span><b>${T.length}</b><small>sedute</small></span><span><b>${it(planKm())} km</b><small>corsa</small></span><span><b>${it(T.reduce((a,g)=>a+(+g.durata_min||0),0)/60)} h</b><small>a settimana</small></span></div></div>
   ${PR.note||PR.progressione?`<div class="acc${isOpen('pinfo')}" data-k="pinfo"><button class="acch" data-act="acc"><span class="t">Come funziona</span><span class="more" aria-hidden="true"></span></button><div class="accb"><div><p class="txt" style="padding-top:8px">${md([PR.note,PR.progressione].filter(Boolean).join('\n\n'))}</p></div></div></div>`:''}
 </section>
-  <button class="btn gray" data-act="shift">Ho saltato: fai slittare in avanti</button>
+  <button class="btn gray" data-act="shift">Allenamenti saltati</button>
   <button class="btn gray" data-act="regen">Rifai il programma con il coach</button>`:''}
  ${prefBlock()}${notifBlock()}${saluteBlock()}${aiBlock()}${dataBlock()}`}
 /* ============ Collega Salute (Fitness) ============
@@ -491,9 +507,11 @@ function dlBlob(blob,name){const a=document.createElement('a');a.href=URL.create
 /* ============ progressi ============ */
 function stats(){const n=S.ui.rng==='all'?Math.max(4,Math.min(52,Math.ceil((today()-new Date((S.sessions[0]||{}).d||S.progStart||iso(today())))/(7*864e5))+1)):+S.ui.rng,weeks=[];
  for(let w=n-1;w>=0;w--){const a=monday(today(),w),ss=S.sessions.filter(s=>inWeek(s,w));weeks.push({a,n:ss.length,km:ss.reduce((x,s)=>x+sesKm(s),0),sets:ss.reduce((x,s)=>x+sesSets(s),0)})}
- const ins=S.sessions.filter(s=>new Date(s.d+'T00:00:00')>=weeks[0].a),td=trainDays().length,start=S.progStart?new Date(S.progStart+'T00:00:00'):weeks[0].a,wActive=weeks.filter(w=>w.a>=monday(start)&&(!isPaused(w.a)||w.n>0)).length||1/* le settimane slittate non abbassano la costanza */;
+ const ins=S.sessions.filter(s=>new Date(s.d+'T00:00:00')>=weeks[0].a),td=trainDays().length,start=S.progStart?new Date(S.progStart+'T00:00:00'):weeks[0].a,p0=iso(monday(start)),p1=addD(iso(monday(today())),7);
+ /* allenamenti previsti: quelli in programma dall'inizio (o dal primo giorno del grafico) a fine settimana; i giorni di pausa non contano, a meno che ti sia allenato lo stesso */
+ let exp=0;for(let k=iso(weeks[0].a)>p0?iso(weeks[0].a):p0;k<p1;k=addD(k,1))if(isTrain(planWith(k))||(gapAt(k)&&doneOn(k)))exp++;
  const best={};let pr=0;realS().forEach(s=>(s.esercizi||[]).forEach(e=>{const ok=e.sets.filter(x=>x.ok);if(!ok.length)return;const sc=Math.max(...ok.map(x=>(num(x.kg)||0)*100+(num(x.reps)||0)));if(best[e.nome]!=null&&sc>best[e.nome]&&new Date(s.d+'T00:00:00')>=weeks[0].a)pr++;best[e.nome]=Math.max(best[e.nome]??-1,sc)}));
- return{n,weeks,count:ins.length,km:ins.reduce((a,s)=>a+sesKm(s),0),sets:ins.reduce((a,s)=>a+sesSets(s),0),adh:td?Math.min(100,Math.round(ins.length/(td*wActive)*100)):0,pr}}
+ return{n,weeks,count:ins.length,km:ins.reduce((a,s)=>a+sesKm(s),0),sets:ins.reduce((a,s)=>a+sesSets(s),0),adh:exp?Math.min(100,Math.round(ins.length/exp*100)):0,pr}}
 function streakW(){let n=0;for(let w=0;w<104;w++){if(S.sessions.some(s=>inWeek(s,w)))n++;else if(w>0)break}return n}
 function exData(){const exs={};realS().forEach(s=>(s.esercizi||[]).forEach(e=>{const ok=e.sets.filter(x=>x.ok);if(!ok.length)return;const kg=Math.max(...ok.map(x=>num(x.kg)||0)),r=Math.max(...ok.filter(x=>(num(x.kg)||0)===kg).map(x=>num(x.reps)||0));(exs[e.nome]=exs[e.nome]||[]).push({d:s.d,kg,r})}));return exs}
 const bestOf=a=>a.reduce((m,x)=>x.kg>m.kg||(x.kg===m.kg&&x.r>m.r)?x:m,a[0]),bestTxt=b=>b.kg?it(b.kg)+' kg × '+b.r:b.r+' reps';
@@ -525,7 +543,7 @@ async function onbTurn(text){if(busy||!hasAI())return;if(text)S.onb.push({role:'
  const msgs=S.onb.map((m,i)=>({role:m.role,content:i===0?ONB+'\n\n'+m.content:m.content}));
  try{const r=await ask(msgs,{cache:false,onText:({text})=>{PEND=text;const p=$('#pend');if(p)p.innerHTML=md(stripTags(text))}});const t=r.text||PEND||'';S.onb.push({role:'assistant',content:t});busy=false;PEND=null;
   const m=t.match(/<PROFILO>([\s\S]*?)<\/PROFILO>/);if(m){try{S.profile=JSON.parse(m[1]);if(S.profile.peso_kg)S.weights.push({d:iso(today()),kg:+S.profile.peso_kg});save();render();genProgram();return}catch(e){}}save();render()}catch(e){if(text)S.onb.pop();aiErr(e)}}
-function ctx(){const A=S.active;return COACH+`\n\nPROFILO ATLETA: ${profTxt()}\nPROGRAMMA ATTUALE (settimana ${weekNo()}):\n${progTxt()}${S.pause.length?`\nSETTIMANE SALTATE (programma slittato in avanti), dal lunedì: ${[...S.pause].sort().join(', ')}`:''}\nULTIMI ALLENAMENTI:\n${histTxt(8)}\nPESO: ${S.weights.slice(-5).map(w=>w.d+' '+w.kg+'kg').join(', ')||'-'}\nOGGI: ${DLONG[dow(today())]} ${iso(today())}${A?`\nALLENAMENTO IN CORSO: ${A.titolo}`:''}\n\nRispondi in modo breve e pratico (massimo 6-8 righe, elenchi puntati quando servono), come un coach che conosce bene l’atleta.`}
+function ctx(){const A=S.active;return COACH+`\n\nPROFILO ATLETA: ${profTxt()}\nPROGRAMMA ATTUALE (settimana ${weekNo()}):\n${progTxt()}${shiftAt(iso(today()))?`\nIl programma è slittato in avanti per una pausa: oggi tocca il giorno "${DAYS[progDay(iso(today()))]}" del programma.`:''}\nULTIMI ALLENAMENTI:\n${histTxt(8)}\nPESO: ${S.weights.slice(-5).map(w=>w.d+' '+w.kg+'kg').join(', ')||'-'}\nOGGI: ${DLONG[dow(today())]} ${iso(today())}${A?`\nALLENAMENTO IN CORSO: ${A.titolo}`:''}\n\nRispondi in modo breve e pratico (massimo 6-8 righe, elenchi puntati quando servono), come un coach che conosce bene l’atleta.`}
 async function coachTurn(text,images,thumb){if(busy||!hasAI())return;S.coach.push({role:'user',content:text,img:thumb||''});busy=true;PEND=null;render();
  const msgs=S.coach.slice(-14).map(m=>({role:m.role,content:m.content}));while(msgs.length&&msgs[0].role!=='user')msgs.shift();msgs[0]={role:'user',content:ctx()+'\n\n'+msgs[0].content};
  try{const o={cache:false,onText:({text})=>{PEND=text;const p=$('#pend');if(p)p.innerHTML=md(text)}};if(images&&images.length&&canImg())o.images=images;const r=await ask(msgs,o);S.coach.push({role:'assistant',content:r.text||PEND||''});busy=false;PEND=null;save();render()}catch(e){S.coach.pop();aiErr(e)}}/* ============ allenamento ============ */
@@ -747,8 +765,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   logdone:()=>{closeSh();openLog(b.dataset.d)},logsave:saveLog,
   logok:()=>{const[ei,si]=b.dataset.i.split('.').map(Number),st=LOG.esercizi[ei].sets[si];st.ok=!st.ok;LOG.edited=true;LOG.piano=LOG.esercizi.every(e=>e.sets.every(x=>x.ok));reLog()},
   logskip:()=>{const d=b.dataset.d;const ps=pStart(),p0=ps?iso(ps):'';S.ui.skip=(S.ui.skip||[]).filter(x=>x>=p0&&x!==d).concat(d);/* niente limite: toglie solo i salti di prima dell'inizio del programma */save();render();toast('Ok, segnato come saltato',()=>{S.ui.skip=S.ui.skip.filter(x=>x!==d);save();render()})},
-  shift:()=>openSh(shShift),doshift:()=>doShift(b.dataset.v==='1'),
-  unshift:()=>{const k=b.dataset.d,open=!$('#sheet').hidden;S.pause=S.pause.filter(x=>x!==k);save();render();if(open)openSh(shShift);else toast('Settimana riattivata')},
+  shift:()=>{if(S.active){toast('Prima termina o annulla l’allenamento aperto');return}LOSTP='';openSh(shLost)},lostp:()=>{LOSTP=b.dataset.d;const y=$('#sc').scrollTop;openSh(shLost);$('#sc').scrollTop=y},lostgo:lostGo,lostno:lostNo,lostfix:lostFix,
   askfb:()=>askFb(id),
   markall:()=>{MARKALL=pastToMark();if(!MARKALL.length){toast('Niente da segnare');return}openSh(shMarkAll)},domarkall:doMarkAll,
   saluteprova:()=>{closeSh();openSalute({tipo:'corsa',km:'5,2',min:'31'},true)},salutepaste:pasteSalute,
