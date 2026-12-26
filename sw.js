@@ -3,7 +3,7 @@
    tra l'app e internet: salva i file dell'app, così Forma si apre anche senza rete.
    Quando cambi versione dell'app, cambia anche il numero qui sotto: il telefono
    scarica i file nuovi e butta la memoria (cache) vecchia. */
-const VERSIONE = '2.5.1';
+const VERSIONE = '2.6.0';
 const CACHE = 'forma-v' + VERSIONE;
 
 // File dell'app da salvare subito, alla prima installazione
